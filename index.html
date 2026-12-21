@@ -56,6 +56,27 @@
       --warn-ink: #fcd34d;
     }
 
+    @keyframes viewEnter {
+      from { opacity: 0; transform: translateY(10px) scale(0.992); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes promptPop {
+      from { opacity: 0; transform: translateY(6px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 10px 26px -10px color-mix(in srgb, var(--accent) 55%, transparent); }
+      50% { box-shadow: 0 14px 32px -8px color-mix(in srgb, var(--accent) 78%, transparent); }
+    }
+
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
@@ -63,14 +84,16 @@
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      background: var(--bg);
+      background:
+        radial-gradient(900px 420px at 12% -8%, color-mix(in srgb, var(--accent) 15%, transparent), transparent 65%),
+        radial-gradient(760px 380px at 92% 4%, rgba(14, 165, 233, 0.11), transparent 60%),
+        var(--bg);
       color: var(--ink);
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       line-height: 1.5;
-      transition: background 0.15s ease, color 0.15s ease;
+      transition: background 0.25s ease, color 0.18s ease;
     }
 
-    /* Crisp textbook Noto Sans JP look */
     .jp {
       font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', sans-serif;
       font-feature-settings: "palt" 0;
@@ -87,7 +110,7 @@
 
     .header-inner {
       width: 100%;
-      max-width: min(1280px, 96vw);
+      max-width: min(1240px, 96vw);
       margin: 0 auto;
       padding: 12px clamp(14px, 3vw, 28px);
       display: flex;
@@ -110,12 +133,13 @@
       width: 36px;
       height: 36px;
       border-radius: 10px;
-      background: var(--accent);
+      background: linear-gradient(135deg, var(--accent), #06b6d4);
       color: #fff;
       display: grid;
       place-items: center;
       font-size: 19px;
       flex-shrink: 0;
+      animation: pulseGlow 3.6s ease-in-out infinite;
     }
 
     .nav-group { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
@@ -130,14 +154,16 @@
       font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
+      transition: transform 0.14s ease, background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
     }
 
-    .tab-btn:hover { background: var(--subtle); color: var(--ink); }
+    .tab-btn:hover { background: var(--subtle); color: var(--ink); transform: translateY(-1px); }
     .tab-btn.active {
       background: var(--accent-soft);
       border-color: var(--accent-border);
       color: var(--accent);
       font-weight: 700;
+      box-shadow: 0 4px 14px -8px var(--accent);
     }
 
     .stats-row {
@@ -174,32 +200,38 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      text-decoration: none;
-      transition: background 0.12s ease, border-color 0.12s ease;
+      transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
     }
 
-    .btn:hover { background: var(--subtle); border-color: var(--soft); }
-    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .btn.primary:hover { background: var(--accent-hover); }
+    .btn:hover { background: var(--subtle); border-color: var(--soft); transform: translateY(-1px); }
+    .btn:active { transform: translateY(0) scale(0.98); }
+    .btn.primary {
+      background: linear-gradient(135deg, var(--accent), #7c3aed);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 8px 20px -10px var(--accent);
+    }
+    .btn.primary:hover { filter: brightness(1.08); }
     .btn.soft { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
 
     .container {
       flex: 1 0 auto;
       width: 100%;
-      max-width: min(1280px, 96vw);
+      max-width: min(1240px, 96vw);
       margin: 0 auto;
       padding: clamp(16px, 3vw, 32px) clamp(14px, 3vw, 28px) 48px;
     }
 
     .view { display: none; flex-direction: column; gap: 18px; }
-    .view.active { display: flex; }
+    .view.active { display: flex; animation: viewEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
     .card {
-      background: var(--surface);
+      background: color-mix(in srgb, var(--surface) 94%, transparent);
+      backdrop-filter: blur(8px);
       border: 1px solid var(--border);
-      border-radius: 18px;
+      border-radius: 20px;
       padding: clamp(18px, 3vw, 32px);
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 12px 30px -22px rgba(15, 23, 42, 0.45);
     }
 
     .controls-bar { display: flex; flex-direction: column; gap: 14px; }
@@ -221,33 +253,6 @@
       letter-spacing: 0.06em;
       color: var(--soft);
       margin-bottom: 6px;
-    }
-
-    .custom-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 12px;
-      align-items: end;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
-    .field input {
-      width: 100%;
-      padding: 8px 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border-strong);
-      background: var(--subtle);
-      color: var(--ink);
-      font: inherit;
-      font-size: 13px;
     }
 
     .detail-strip {
@@ -278,10 +283,19 @@
       font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
+      transition: all 0.14s ease;
     }
 
     .pill:hover { border-color: var(--accent); color: var(--ink); }
     .pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .pills.vocab-view-pills .pill {
+      padding: 11px 22px;
+      font-size: 15px;
+      font-weight: 800;
+      border-radius: 14px;
+      min-height: 46px;
+    }
 
     .divider-row {
       display: flex;
@@ -291,6 +305,24 @@
       gap: 10px;
       padding-top: 10px;
       border-top: 1px solid var(--border);
+    }
+
+    .search-input {
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+      min-width: 210px;
+      max-width: 100%;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
     }
 
     .stage-top {
@@ -307,16 +339,19 @@
     .prompt-area {
       margin: 16px 0 20px;
       padding: clamp(22px, 4.5vw, 38px) 20px;
-      border-radius: 16px;
-      background: var(--subtle);
+      border-radius: 18px;
+      background:
+        radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%),
+        var(--subtle);
       border: 1px solid var(--border);
       text-align: center;
+      animation: promptPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .prompt-glyph {
-      font-size: clamp(64px, 12vw, 120px);
+      font-size: clamp(52px, 9vw, 96px);
       font-weight: 600;
-      line-height: 1.1;
+      line-height: 1.15;
       color: var(--ink);
     }
 
@@ -339,15 +374,15 @@
       color: var(--ink);
       border-radius: 12px;
       font: inherit;
-      font-size: clamp(18px, 2vw, 22px);
+      font-size: clamp(16px, 1.8vw, 20px);
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.12s ease;
+      transition: all 0.14s ease;
     }
 
-    .choice:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .choice:hover { border-color: var(--accent); background: var(--accent-soft); transform: translateY(-2px); }
     .choice.ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-ink); }
-    .choice.err { background: var(--err-bg); border-color: var(--err-border); color: var(--err-ink); }
+    .choice.err { background: var(--err-bg); border-color: var(--err-border); color: var(--err-ink); animation: shakeWrong 0.28s ease; }
 
     .typing-box { display: flex; gap: 10px; flex-wrap: wrap; }
 
@@ -379,7 +414,6 @@
       border: 2px solid var(--border-strong);
       background: var(--surface);
       overflow: hidden;
-      box-shadow: inset 0 0 0 1px var(--border);
     }
 
     .canvas-shell canvas {
@@ -451,22 +485,28 @@
 
     .shortcuts { font-size: 12px; color: var(--soft); text-align: center; }
 
-    .chart-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+    .chart-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
 
     .tile {
+      position: relative;
       border: 1px solid var(--border);
       background: var(--surface);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 12px 8px;
       text-align: center;
       cursor: pointer;
-      transition: border-color 0.12s ease, transform 0.08s ease;
+      transition: border-color 0.16s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease;
     }
 
-    .tile:hover { border-color: var(--accent); transform: translateY(-1px); }
-    .tile .k { display: block; font-size: 28px; font-weight: 600; line-height: 1.2; }
-    .tile .r { display: block; font-size: 13px; font-weight: 700; color: var(--accent); margin-top: 2px; }
-    .tile .m { display: block; font-size: 10.5px; color: var(--soft); margin-top: 2px; }
+    .tile:hover {
+      border-color: var(--accent);
+      transform: translateY(-3px) scale(1.015);
+      box-shadow: 0 12px 22px -14px color-mix(in srgb, var(--accent) 55%, transparent);
+    }
+    .tile.mastered { border-color: color-mix(in srgb, var(--ok-border) 75%, var(--border)); }
+    .tile .k { display: block; font-size: 24px; font-weight: 600; line-height: 1.25; }
+    .tile .r { display: block; font-size: 12.5px; font-weight: 700; color: var(--accent); margin-top: 2px; }
+    .tile .m { display: block; font-size: 11px; color: var(--soft); margin-top: 2px; }
 
     .strokes-layout {
       display: grid;
@@ -496,8 +536,144 @@
       text-align: center;
     }
 
+    .char-mini.with-romaji {
+      grid-column: span 2;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 10px;
+      font-size: 16px;
+    }
+
+    .char-mini .mini-romaji {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--soft);
+    }
+
+    .char-mini.active .mini-romaji {
+      color: var(--accent);
+    }
+
     .char-mini:hover { border-color: var(--accent); }
     .char-mini.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+    .grammar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+
+    .grammar-card {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .grammar-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 22px -16px color-mix(in srgb, var(--accent) 55%, transparent);
+    }
+
+    .grammar-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .grammar-pattern { font-size: 20px; font-weight: 700; color: var(--ink); }
+    .grammar-cat {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+    .grammar-romaji { font-size: 13px; font-weight: 700; color: var(--accent); }
+    .grammar-note { margin: 0; font-size: 13.5px; color: var(--muted); }
+
+    .example-list { display: flex; flex-direction: column; gap: 8px; margin-top: 2px; }
+    .example-btn {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .example-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .example-jp { display: block; font-size: 15.5px; font-weight: 600; }
+    .example-meta { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .particle-hi {
+      display: inline-block;
+      padding: 0 5px;
+      margin: 0 1px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .breakdown-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+    .breakdown-tag {
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      border-radius: 10px;
+      padding: 5px 8px;
+      font-size: 11.5px;
+      line-height: 1.25;
+    }
+    .breakdown-tag strong { display: block; font-size: 13px; color: var(--ink); }
+    .breakdown-tag span { color: var(--soft); font-weight: 600; }
+
+    .why-box {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      font-size: 13px;
+      color: var(--muted);
+      display: none;
+    }
+    .why-box.open { display: block; }
+    .why-box strong { color: var(--ink); }
+
+    .sentence-slot {
+      min-height: 68px;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1.5px dashed var(--border-strong);
+      background: var(--subtle);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .chip-bank { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .word-chip {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 11px;
+      padding: 9px 13px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .word-chip:hover { border-color: var(--accent); background: var(--accent-soft); transform: translateY(-1px); }
+    .word-chip.used { opacity: 0.38; pointer-events: none; }
 
     .stroke-stage { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; align-items: start; }
 
@@ -509,129 +685,34 @@
       border: 2px solid var(--border-strong);
       background: var(--surface);
       overflow: hidden;
-      box-shadow: inset 0 0 0 1px var(--border);
     }
 
-    .svg-shell svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
+    .svg-shell svg { width: 100%; height: 100%; display: block; }
+    .stroke-svg-guide { stroke: var(--border-strong); stroke-width: 1; fill: none; }
+    .stroke-path-base { fill: none; stroke: var(--border-strong); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; opacity: 0.55; }
+    .stroke-path-done { fill: none; stroke: var(--ink); stroke-width: 9.5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.88; }
+    .stroke-path-active { fill: none; stroke: var(--accent); stroke-width: 10.5; stroke-linecap: round; stroke-linejoin: round; }
+    .stroke-dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+    .stroke-num { font-family: 'Inter', system-ui, sans-serif; font-size: 11px; font-weight: 800; fill: #fff; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 
-    .stroke-svg-guide {
-      stroke: var(--border-strong);
-      stroke-width: 1;
-      fill: none;
-    }
+    .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+    .guide-box { background: var(--subtle); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    .guide-box h3 { margin: 0 0 6px; font-size: 15px; }
+    .guide-box p { margin: 0; font-size: 13.5px; color: var(--muted); }
 
-    .stroke-svg-ghost {
-      font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', sans-serif;
-      font-weight: 600;
-      fill: var(--soft);
-      opacity: 0.22;
-      text-anchor: middle;
-      dominant-baseline: central;
-      user-select: none;
-    }
-
-    .stroke-path-base {
-      fill: none;
-      stroke: var(--border-strong);
-      stroke-width: 8.5;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      opacity: 0.52;
-    }
-
-    .stroke-svg-ghost {
-      font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', sans-serif;
-      font-weight: 600;
-      fill: var(--soft);
-      opacity: 0.16;
-      text-anchor: middle;
-      dominant-baseline: central;
-      user-select: none;
-    }
-
-    .stroke-path-base {
-      fill: none;
-      stroke: var(--border-strong);
-      stroke-width: 9;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      opacity: 0.55;
-    }
-
-    .stroke-path-done {
-      fill: none;
-      stroke: var(--ink);
-      stroke-width: 9.5;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      opacity: 0.88;
-    }
-
-    .stroke-path-active {
-      fill: none;
-      stroke: var(--accent);
-      stroke-width: 10.5;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    .stroke-dot {
-      fill: var(--accent);
-      stroke: var(--surface);
-      stroke-width: 2;
-    }
-
-    .stroke-num {
-      font-family: 'Inter', system-ui, sans-serif;
-      font-size: 11px;
-      font-weight: 800;
-      fill: #ffffff;
-      text-anchor: middle;
-      dominant-baseline: central;
-      pointer-events: none;
-    }
-
-    .guide-grid, .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
-
-    .guide-box, .info-box {
-      background: var(--subtle);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-    }
-
-    .guide-box h3, .info-box h3 { margin: 0 0 6px; font-size: 15px; }
-    .guide-box p, .info-box p { margin: 0; font-size: 13.5px; color: var(--muted); }
-
-    .email-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
-
-    .email-chip {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 14px;
-      font-weight: 600;
-      padding: 8px 12px;
-      border-radius: 10px;
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      color: var(--ink);
-      user-select: all;
-    }
-
-    .footer {
+    .site-footer {
+      margin-top: auto;
       border-top: 1px solid var(--border);
-      background: var(--surface);
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(10px);
       padding: 14px clamp(14px, 3vw, 28px);
-      font-size: 12.5px;
-      color: var(--soft);
+      font-size: 13px;
+      color: var(--muted);
     }
 
-    .footer-inner {
+    .site-footer-inner {
       width: 100%;
-      max-width: min(1280px, 96vw);
+      max-width: min(1240px, 96vw);
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -640,19 +721,12 @@
       gap: 10px;
     }
 
-    .footer-links { display: flex; flex-wrap: wrap; gap: 14px; }
+    .site-footer a { color: var(--accent); font-weight: 700; text-decoration: none; }
+    .site-footer a:hover { text-decoration: underline; }
 
-    .footer-links button {
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      font: inherit;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 0;
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
     }
-
-    .footer-links button:hover { color: var(--accent); }
 
     @media (max-width: 820px) { .strokes-layout { grid-template-columns: 1fr; } }
     @media (max-width: 600px) { .choices { grid-template-columns: 1fr; } }
@@ -670,15 +744,16 @@
         <button type="button" class="tab-btn active" data-tab="train">Train</button>
         <button type="button" class="tab-btn" data-tab="strokes">Strokes</button>
         <button type="button" class="tab-btn" data-tab="chart">Chart</button>
+        <button type="button" class="tab-btn" data-tab="vocab">Vocab</button>
+        <button type="button" class="tab-btn" data-tab="grammar">Grammar</button>
         <button type="button" class="tab-btn" data-tab="guide">Guide</button>
-        <button type="button" class="tab-btn" data-tab="about">About Us</button>
-        <button type="button" class="tab-btn" data-tab="contact">Contact</button>
       </nav>
 
       <div class="stats-row">
         <span class="stat-pill">Streak: <strong id="stat-streak">0</strong></span>
         <span class="stat-pill">Mastered: <strong id="stat-mastered">0</strong></span>
         <span class="stat-pill">Acc: <strong id="stat-acc">100%</strong></span>
+        <button type="button" class="btn" id="speed-btn" aria-label="Cycle audio speed">0.9x</button>
         <button type="button" class="btn" id="theme-btn" aria-label="Toggle color theme">Dark</button>
       </div>
     </div>
@@ -692,49 +767,32 @@
           <div class="pills" id="mode-pills" aria-label="Drill modes">
             <button type="button" class="pill active" data-mode="typing">Type Romaji</button>
             <button type="button" class="pill" data-mode="mcq">Multiple Choice</button>
-            <button type="button" class="pill" data-mode="reverse">Reverse / 12-Key</button>
+            <button type="button" class="pill" data-mode="reverse">Reverse</button>
             <button type="button" class="pill" data-mode="write-guided">Write (Guided)</button>
-            <button type="button" class="pill" data-mode="write-blind">Write (Blind)</button>
           </div>
-          <button type="button" class="btn soft" id="toggle-custom" aria-expanded="false">Customize</button>
+          <div class="pills">
+            <button type="button" class="btn soft" id="toggle-custom" aria-expanded="false">Rows &amp; Focus</button>
+            <button type="button" class="btn" id="reset-btn">Reset SRS</button>
+          </div>
         </div>
 
         <div class="custom-drawer" id="custom-drawer">
           <div>
-            <div class="custom-label">Rows &amp; Scope</div>
+            <div class="custom-label">Rows</div>
             <div class="pills" id="row-pills" aria-label="Hiragana rows"></div>
           </div>
 
-          <div class="custom-grid">
-            <div>
-              <div class="custom-label">Modifiers</div>
-              <div class="pills">
-                <button type="button" class="pill" id="toggle-dakuten">Dakuten (g/z/d/b)</button>
-                <button type="button" class="pill" id="toggle-handakuten">Handakuten (p)</button>
-                <button type="button" class="pill" id="toggle-yoon">Yoon (kya+)</button>
-              </div>
-            </div>
-            <div>
-              <div class="custom-label">Drill Focus</div>
-              <div class="pills" id="focus-pills">
-                <button type="button" class="pill active" data-focus="standard">Standard</button>
-                <button type="button" class="pill" data-focus="lookalikes">Lookalikes</button>
-                <button type="button" class="pill" data-focus="weak">Weak / Leeches</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="custom-grid">
-            <label class="field">
-              <span>New / day</span>
-              <input type="number" id="cap-new" min="1" max="100" value="15" />
-            </label>
-            <label class="field">
-              <span>Reviews / day</span>
-              <input type="number" id="cap-rev" min="5" max="300" value="60" />
-            </label>
+          <div class="divider-row" style="border-top:0;padding-top:0;">
             <div class="pills">
-              <button type="button" class="btn" id="reset-btn">Reset</button>
+              <button type="button" class="pill" id="toggle-dakuten">Dakuten</button>
+              <button type="button" class="pill" id="toggle-handakuten">Handakuten</button>
+              <button type="button" class="pill" id="toggle-yoon">Yoon</button>
+            </div>
+            <div class="pills" id="focus-pills">
+              <button type="button" class="pill active" data-focus="standard">Standard</button>
+              <button type="button" class="pill" data-focus="due">Due</button>
+              <button type="button" class="pill" data-focus="lookalikes">Lookalikes</button>
+              <button type="button" class="pill" data-focus="weak">Weak</button>
             </div>
           </div>
         </div>
@@ -746,23 +804,21 @@
           <span id="card-direction">Hiragana → Romaji</span>
         </div>
 
-        <div class="prompt-area" id="prompt-area">
+        <div class="prompt-area">
           <div class="prompt-glyph jp" id="prompt-glyph">あ</div>
-          <div class="prompt-sub" id="prompt-sub">Type the romaji reading (auto-checks on match)</div>
+          <div class="prompt-sub" id="prompt-sub">Type romaji and press Check or Enter</div>
           <div class="step-list" id="write-steps" style="display:none;"></div>
         </div>
 
         <div id="typing-area" class="typing-box">
-          <input id="romaji-input" class="typing-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type romaji (e.g. a, shi, tsu, n)..." />
+          <input id="romaji-input" class="typing-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type romaji (e.g. a, shi, tsu, n)..." />
           <button type="button" class="btn primary" id="submit-typing">Check</button>
         </div>
 
         <div id="mcq-area" class="choices" style="display:none;"></div>
 
         <div id="write-area" class="write-lab" style="display:none;">
-          <div class="canvas-shell">
-            <canvas id="quiz-canvas"></canvas>
-          </div>
+          <div class="canvas-shell"><canvas id="quiz-canvas"></canvas></div>
           <div class="canvas-toolbar">
             <button type="button" class="btn" id="quiz-undo">Undo</button>
             <button type="button" class="btn" id="quiz-clear">Clear</button>
@@ -778,13 +834,13 @@
             <button type="button" class="btn" id="hint-btn">Hint (?)</button>
             <button type="button" class="btn" id="open-strokes-btn">Learn Strokes</button>
           </div>
-          <button type="button" class="btn" id="skip-btn">Next / Skip (R)</button>
+          <button type="button" class="btn" id="skip-btn">Next (R)</button>
         </div>
 
         <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
       </div>
 
-      <div class="shortcuts">Shortcuts: <strong>1–4</strong> pick · <strong>Space</strong> audio · <strong>?</strong> hint · <strong>R</strong> skip · <strong>Enter</strong> check/next</div>
+      <div class="shortcuts">Shortcuts: <strong>1–4</strong> pick · <strong>Space</strong> audio · <strong>?</strong> hint · <strong>R</strong> next · <strong>Enter</strong> check/next</div>
     </section>
 
     <!-- STROKES TAB -->
@@ -793,7 +849,7 @@
         <div class="divider-row" style="border-top:0;padding-top:0;margin-bottom:16px;">
           <div>
             <h2 style="margin:0;font-size:18px;">Interactive Stroke Lab</h2>
-            <p style="margin:2px 0 0;font-size:13px;color:var(--muted);">Watch progressive stroke order, step through strokes, and practice on the pad.</p>
+            <p style="margin:2px 0 0;font-size:13px;color:var(--muted);">Watch stroke order, then trace on the pad.</p>
           </div>
           <div class="pills" id="stroke-group-pills">
             <button type="button" class="pill active" data-sgroup="basic">Basic 46</button>
@@ -811,15 +867,12 @@
 
           <div class="stroke-stage">
             <div class="write-lab">
-              <div class="custom-label">SVG Stroke-Order Guide</div>
+              <div class="custom-label">SVG Stroke Guide</div>
               <div class="svg-shell">
-                <svg id="demo-svg" viewBox="0 0 240 240" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Hiragana stroke order diagram">
-                  <rect x="0" y="0" width="240" height="240" fill="none" />
+                <svg id="demo-svg" viewBox="0 0 240 240" preserveAspectRatio="xMidYMid meet">
                   <g id="demo-grid-layer"></g>
                   <line x1="120" y1="0" x2="120" y2="240" stroke-dasharray="6 6" class="stroke-svg-guide" />
                   <line x1="0" y1="120" x2="240" y2="120" stroke-dasharray="6 6" class="stroke-svg-guide" />
-                  <line x1="0" y1="0" x2="240" y2="240" stroke-dasharray="3 6" class="stroke-svg-guide" />
-                  <line x1="240" y1="0" x2="0" y2="240" stroke-dasharray="3 6" class="stroke-svg-guide" />
                   <g id="demo-paths-layer"></g>
                   <g id="demo-markers-layer"></g>
                 </svg>
@@ -827,8 +880,7 @@
               <div class="canvas-toolbar">
                 <button type="button" class="btn primary" id="demo-play">Animate</button>
                 <button type="button" class="btn" id="demo-prev">Prev</button>
-                <button type="button" class="btn" id="demo-step">Next Stroke</button>
-                <button type="button" class="btn" id="demo-grid-toggle">50×50 Grid</button>
+                <button type="button" class="btn" id="demo-step">Next</button>
                 <button type="button" class="btn soft" id="demo-audio">Audio</button>
               </div>
               <div class="step-list" id="demo-steps"></div>
@@ -836,13 +888,11 @@
 
             <div class="write-lab">
               <div class="custom-label">Practice Pad</div>
-              <div class="canvas-shell">
-                <canvas id="practice-canvas"></canvas>
-              </div>
+              <div class="canvas-shell"><canvas id="practice-canvas"></canvas></div>
               <div class="canvas-toolbar">
                 <button type="button" class="btn" id="practice-undo">Undo</button>
                 <button type="button" class="btn" id="practice-clear">Clear</button>
-                <button type="button" class="btn soft" id="practice-ghost">Guide Overlay: On</button>
+                <button type="button" class="btn soft" id="practice-ghost">Guide: On</button>
               </div>
               <div class="prompt-sub" id="stroke-meta" style="text-align:center;"></div>
             </div>
@@ -857,7 +907,7 @@
         <div class="divider-row" style="border-top:0;padding-top:0;margin-bottom:14px;">
           <div>
             <h2 style="margin:0;font-size:18px;">Hiragana ↔ Romaji Chart</h2>
-            <p style="margin:2px 0 0;font-size:13px;color:var(--muted);">Tap any tile for audio, stroke lab, and details.</p>
+            <p style="margin:2px 0 0;font-size:13px;color:var(--muted);">Tap any tile for audio and stroke practice. Green border = SRS mastered.</p>
           </div>
           <div class="pills">
             <button type="button" class="pill active" data-chart="basic">Basic 46</button>
@@ -877,6 +927,165 @@
       </div>
     </section>
 
+    <!-- VOCAB TAB -->
+    <section id="tab-vocab" class="view">
+      <div class="card controls-bar">
+        <div class="divider-row" style="border-top:0;padding-top:0;">
+          <div class="pills vocab-view-pills" id="vocab-view-pills">
+            <button type="button" class="pill active" data-vview="chart">Chart</button>
+            <button type="button" class="pill" data-vview="learn">Learn</button>
+          </div>
+          <div class="pills" id="vocab-pos-pills">
+            <button type="button" class="pill active" data-pos="all">All (320)</button>
+            <button type="button" class="pill" data-pos="noun">Nouns (100)</button>
+            <button type="button" class="pill" data-pos="verb">Verbs (100)</button>
+            <button type="button" class="pill" data-pos="adjective">Adjectives (100)</button>
+            <button type="button" class="pill" data-pos="pronoun">Pronouns (20)</button>
+          </div>
+        </div>
+        <div class="divider-row">
+          <input id="vocab-search" class="search-input" type="search" placeholder="Search kana, romaji, or English..." aria-label="Search vocabulary" />
+          <div class="pills" id="vocab-filter-pills">
+            <button type="button" class="pill active" data-vfilter="all">All</button>
+            <button type="button" class="pill" data-vfilter="due">Due</button>
+            <button type="button" class="pill" data-vfilter="weak">Weak</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="vocab-chart-panel" class="card">
+        <h2 style="margin:0 0 4px;font-size:18px;">Vocabulary Chart (Sorted by Usage &amp; Importance)</h2>
+        <p style="margin:0 0 14px;font-size:13px;color:var(--muted);">Hiragana + Romaji + English. Tap any tile for audio.</p>
+        <div class="chart-grid" id="vocab-grid"></div>
+        <div class="detail-strip" id="vocab-detail">
+          <div id="vocab-detail-text">Select a word to inspect romaji and meaning.</div>
+          <div class="pills">
+            <button type="button" class="btn soft" id="vocab-detail-audio">Replay Audio</button>
+            <button type="button" class="btn primary" id="vocab-detail-learn">Learn This Word</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="vocab-learn-panel" class="card" style="display:none;">
+        <div class="divider-row" style="border-top:0;padding-top:0;margin-bottom:14px;">
+          <div class="pills" id="vocab-mode-pills">
+            <button type="button" class="pill active" data-vmode="typing">Type English</button>
+            <button type="button" class="pill" data-vmode="mcq">Multiple Choice</button>
+            <button type="button" class="pill" data-vmode="reverse">Reverse</button>
+            <button type="button" class="pill" data-vmode="flash">Flashcard</button>
+          </div>
+          <span class="stage-top" id="vocab-meta">Noun · #1</span>
+        </div>
+
+        <div class="stage-top">
+          <span id="vocab-pos-label">All Vocabulary</span>
+          <span id="vocab-direction">Hiragana → English</span>
+        </div>
+
+        <div class="prompt-area">
+          <div class="prompt-glyph jp" id="vocab-glyph">わたし</div>
+          <div class="prompt-sub" id="vocab-sub">watashi · Type the English meaning</div>
+        </div>
+
+        <div id="vocab-typing" class="typing-box">
+          <input id="vocab-input" class="typing-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type English meaning (e.g. water, go, good)..." />
+          <button type="button" class="btn primary" id="vocab-check">Check</button>
+        </div>
+
+        <div id="vocab-mcq" class="choices" style="display:none;"></div>
+
+        <div id="vocab-flash-actions" class="pills" style="display:none;justify-content:center;">
+          <button type="button" class="btn primary" id="vocab-reveal">Show Answer</button>
+          <button type="button" class="btn" id="vocab-again">Again</button>
+          <button type="button" class="btn soft" id="vocab-good">Good</button>
+        </div>
+
+        <div class="stage-actions">
+          <button type="button" class="btn soft" id="vocab-audio">Listen</button>
+          <button type="button" class="btn" id="vocab-next">Next</button>
+        </div>
+
+        <div class="feedback" id="vocab-feedback" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- GRAMMAR TAB -->
+    <section id="tab-grammar" class="view">
+      <div class="card controls-bar">
+        <div class="divider-row" style="border-top:0;padding-top:0;">
+          <div class="pills vocab-view-pills" id="grammar-view-pills">
+            <button type="button" class="pill active" data-gview="patterns">Patterns</button>
+            <button type="button" class="pill" data-gview="practice">Practice</button>
+          </div>
+          <div class="pills" id="grammar-cat-pills">
+            <button type="button" class="pill active" data-gcat="all">All</button>
+            <button type="button" class="pill" data-gcat="particles">Particles</button>
+            <button type="button" class="pill" data-gcat="desu-masu">Desu/Masu</button>
+            <button type="button" class="pill" data-gcat="requests-questions">Requests &amp; Questions</button>
+            <button type="button" class="pill" data-gcat="location-existence">Location &amp; Existence</button>
+            <button type="button" class="pill" data-gcat="connectors">Connectors</button>
+          </div>
+        </div>
+        <div class="divider-row">
+          <input id="grammar-search" class="search-input" type="search" placeholder="Search patterns, romaji, or sentences..." aria-label="Search grammar" />
+          <span class="stage-top" id="grammar-count">11 patterns</span>
+        </div>
+      </div>
+
+      <div id="grammar-patterns-panel" class="card">
+        <h2 style="margin:0 0 4px;font-size:18px;">Grammar Patterns &amp; Breakdowns</h2>
+        <p style="margin:0 0 14px;font-size:13px;color:var(--muted);">Tap any sentence to hear it spoken aloud.</p>
+        <div class="grammar-grid" id="grammar-grid"></div>
+      </div>
+
+      <div id="grammar-practice-panel" class="card" style="display:none;">
+        <div class="divider-row" style="border-top:0;padding-top:0;margin-bottom:14px;">
+          <div class="pills" id="grammar-mode-pills">
+            <button type="button" class="pill active" data-gmode="mcq">Multiple Choice</button>
+            <button type="button" class="pill" data-gmode="build">Build Sentence</button>
+            <button type="button" class="pill" data-gmode="flash">Flashcard</button>
+          </div>
+          <span class="stage-top" id="grammar-meta">Particles · New</span>
+        </div>
+
+        <div class="stage-top">
+          <span id="grammar-practice-cat">All Patterns</span>
+          <span id="grammar-direction">Multiple Choice</span>
+        </div>
+
+        <div class="prompt-area">
+          <div class="prompt-glyph jp" id="grammar-glyph" style="font-size:clamp(30px,5vw,52px);">わたし ___ がくせい です</div>
+          <div class="prompt-sub" id="grammar-sub">watashi ___ gakusei desu · Pick the missing topic particle</div>
+        </div>
+
+        <div id="grammar-mcq" class="choices"></div>
+
+        <div id="grammar-build" style="display:none;">
+          <div class="sentence-slot" id="grammar-slot" aria-label="Selected sentence chips"></div>
+          <div class="chip-bank" id="grammar-bank" aria-label="Available word chips"></div>
+          <div class="pills">
+            <button type="button" class="btn primary" id="grammar-check-build">Check Sentence</button>
+            <button type="button" class="btn" id="grammar-clear-build">Clear</button>
+          </div>
+        </div>
+
+        <div id="grammar-flash-actions" class="pills" style="display:none;justify-content:center;">
+          <button type="button" class="btn primary" id="grammar-reveal">Show Answer</button>
+        </div>
+
+        <div class="stage-actions">
+          <div class="pills">
+            <button type="button" class="btn soft" id="grammar-audio">Listen</button>
+            <button type="button" class="btn" id="grammar-why-btn">Why / Breakdown</button>
+          </div>
+          <button type="button" class="btn" id="grammar-next">Next</button>
+        </div>
+
+        <div class="why-box" id="grammar-why-box"></div>
+        <div class="feedback" id="grammar-feedback" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
     <!-- GUIDE TAB -->
     <section id="tab-guide" class="view">
       <div class="card">
@@ -884,179 +1093,124 @@
         <div class="guide-grid">
           <div class="guide-box">
             <h3>Stroke Rules</h3>
-            <p>Generally top-to-bottom and left-to-right. Finish horizontal bars before vertical stems, and notice where tails stop vs. curl.</p>
+            <p>Top-to-bottom and left-to-right. Finish horizontal bars before vertical stems.</p>
           </div>
           <div class="guide-box">
             <h3>Dakuten &amp; Handakuten</h3>
-            <p><strong>゛</strong> voices k→g, s→z, t→d, h→b. <strong>゜</strong> shifts h→p (ぱぴぷぺぽ). Shapes stay identical.</p>
+            <p><strong>゛</strong> voices k→g, s→z, t→d, h→b. <strong>゜</strong> shifts h→p (ぱぴぷぺぽ).</p>
           </div>
           <div class="guide-box">
             <h3>Yoon Combos</h3>
             <p>Small ゃ, ゅ, ょ after an <em>i</em>-column kana blend into one beat: きゃ (kya), しゃ (sha), ちゃ (cha).</p>
           </div>
           <div class="guide-box">
-            <h3>っ Gemination</h3>
-            <p>Small <strong>っ</strong> doubles the next consonant with a crisp pause—like <em>kitte</em> (きって) or <em>matte</em> (まって).</p>
-          </div>
-          <div class="guide-box">
-            <h3>Long Vowels</h3>
-            <p>Extend vowel sounds naturally: おう / おお lengthen <em>o</em> (東京), and えい often reads like a long <em>e</em>.</p>
-          </div>
-          <div class="guide-box">
             <h3>Particles は · へ · を</h3>
-            <p>As particles, <strong>は</strong> sounds like <em>wa</em>, <strong>へ</strong> like <em>e</em>, and <strong>を</strong> like <em>o</em> (typed <em>wo</em> on kana keyboards).</p>
+            <p>As particles, <strong>は</strong> sounds like <em>wa</em>, <strong>へ</strong> like <em>e</em>, and <strong>を</strong> like <em>o</em>.</p>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- ABOUT US TAB -->
-    <section id="tab-about" class="view">
-      <div class="card">
-        <h2 style="margin:0 0 6px;font-size:20px;">About Us</h2>
-        <p style="margin:0 0 16px;font-size:14px;color:var(--muted);">
-          Built by Hayden Unfried as a focused Hiragana &amp; Romaji trainer with textbook Noto Sans JP typography, spaced repetition, stroke-order study, and automated handwriting grading.
-        </p>
-        <div class="info-grid">
-          <div class="info-box">
-            <h3>Automated Handwriting Grading</h3>
-            <p>Canvas submissions are scored 0–100 against textbook Noto Sans JP reference rasters, bounding-box coverage, aspect ratio, stroke count, and guided stroke proximity.</p>
-          </div>
-          <div class="info-box">
-            <h3>Local-First Progress</h3>
-            <p>Your SM-2 intervals, daily caps, streaks, and theme settings persist in <code>localStorage</code> with automatic schema migration.</p>
-          </div>
-          <div class="info-box">
-            <h3>Row-Aware Drills</h3>
-            <p>Lookalikes, weak/leech queues, and guided/blind writing quizzes respect your active row toggles.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- CONTACT TAB -->
-    <section id="tab-contact" class="view">
-      <div class="card">
-        <h2 style="margin:0 0 6px;font-size:20px;">Contact</h2>
-        <p style="margin:0;font-size:14px;color:var(--muted);">
-          Spot a romaji alias bug, grading edge case, or audio issue? Reach out directly by email.
-        </p>
-        <div class="email-row">
-          <span class="email-chip" id="contact-email">unfriedhayden@gmail.com</span>
-          <a class="btn primary" href="mailto:unfriedhayden@gmail.com?subject=Hiragana%20Trainer%20Feedback">Send Email</a>
-          <button type="button" class="btn" id="copy-email-btn">Copy Email</button>
-        </div>
-        <div class="feedback" id="contact-feedback" role="status" aria-live="polite"></div>
       </div>
     </section>
   </main>
 
-  <footer class="footer">
-    <div class="footer-inner">
-      <span>Hiragana &amp; Romaji Trainer · Hayden Unfried</span>
-      <div class="footer-links">
-        <button type="button" data-tab="train">Train</button>
-        <button type="button" data-tab="strokes">Strokes</button>
-        <button type="button" data-tab="chart">Chart</button>
-        <button type="button" data-tab="guide">Guide</button>
-        <button type="button" data-tab="about">About Us</button>
-        <button type="button" data-tab="contact">Contact</button>
-      </div>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>Hiragana Room · Hiragana &amp; Vocab Trainer</span>
+      <span>Contact: <a href="mailto:hariganaroom@gmail.com">hariganaroom@gmail.com</a></span>
     </div>
   </footer>
 
   <script>
     (function () {
-      const STORAGE_KEY = 'hiragana_romaji_trainer_v2';
-      const LEGACY_KEY = 'hiragana_romaji_trainer_v1';
+      const STORAGE_KEY = 'hiragana_romaji_trainer_v6';
+      const LEGACY_KEYS = ['hiragana_romaji_trainer_v5', 'hiragana_romaji_trainer_v4'];
       const DAY_MS = 86400000;
-      const CONTACT_EMAIL = 'unfriedhayden@gmail.com';
+      const AUDIO_SPEEDS = [0.75, 0.92, 1.1];
 
       const KANA = [
-        ['あ','a','a','basic','Apple with a stem',3,'あめ (ame, rain)',['Top bar L→R','Vertical curve down','Loop sweep R']],
-        ['い','i','a','basic','Two eels',2,'いぬ (inu, dog)',['Left curved arc','Right shorter arc']],
-        ['う','u','a','basic','Sideways U',2,'うみ (umi, sea)',['Top tick L→R','Curved arc down']],
+        ['あ','a','a','basic','Apple with a stem',3,'あめ (ame, rain)',['Top bar','Vertical curve','Loop sweep']],
+        ['い','i','a','basic','Two eels',2,'いぬ (inu, dog)',['Left arc','Right arc']],
+        ['う','u','a','basic','Sideways U',2,'うみ (umi, sea)',['Top tick','Curved arc']],
         ['え','e','a','basic','Bird with crest',2,'えき (eki, station)',['Top tick','Z-sweep & loop']],
-        ['お','o','a','basic','Loop + UFO',3,'おと (oto, sound)',['Horizontal bar','Cross & loop','Top-right dot']],
-        ['か','ka','ka','basic','Blade cut',3,'かお (kao, face)',['Sweep down-curve','Hook across','Right tick']],
-        ['き','ki','ka','basic','Old key',4,'きく (kiku, listen)',['Top bar','Second bar','Slanted stem','Bottom arc']],
-        ['く','ku','ka','basic','Bird beak',1,'くも (kumo, cloud)',['Single < angle sweep']],
-        ['け','ke','ka','basic','Keg staves',3,'けさ (kesa, this morning)',['Left curve','Top bar','Long vertical sweep']],
+        ['お','o','a','basic','Loop + UFO',3,'おと (oto, sound)',['Top bar','Cross & loop','Dot']],
+        ['か','ka','ka','basic','Blade cut',3,'かお (kao, face)',['Sweep','Hook','Tick']],
+        ['き','ki','ka','basic','Old key',4,'きく (kiku, listen)',['Top bar','Mid bar','Stem','Bottom arc']],
+        ['く','ku','ka','basic','Bird beak',1,'くも (kumo, cloud)',['Single < sweep']],
+        ['け','ke','ka','basic','Keg staves',3,'けさ (kesa, morning)',['Left curve','Top bar','Stem']],
         ['こ','ko','ka','basic','Two coins',2,'こえ (koe, voice)',['Top bar','Bottom bar']],
-        ['さ','sa','sa','basic','Crossbar sweep',3,'さかな (sakana, fish)',['Top bar','Vertical stem','Bottom curve']],
-        ['し','shi','sa','basic','Fishing hook',1,'しお (shio, salt)',['Single tall hook']],
-        ['す','su','sa','basic','Straw loop',2,'すし (sushi)',['Top bar','Stem + bottom loop']],
-        ['せ','se','sa','basic','Mouth',3,'せかい (sekai, world)',['Left stem','Bottom curve','Crossbar']],
-        ['そ','so','sa','basic','Zigzag',1,'そら (sora, sky)',['Continuous Z-curve']],
-        ['た','ta','ta','basic','t + a strokes',4,'たべる (taberu, eat)',['Diagonal cross','Stem sweep','Bottom-left tick','Bottom-right bar']],
-        ['ち','chi','ta','basic','Curved 5',2,'ちず (chizu, map)',['Top bar','Stem + big curve']],
-        ['つ','tsu','ta','basic','Wave crest',1,'つき (tsuki, moon)',['Single wave arc']],
-        ['て','te','ta','basic','Tail curve',1,'てがみ (tegami, letter)',['Single S-curve']],
-        ['と','to','ta','basic','Post + hook',2,'とり (tori, bird)',['Slant stem','Outer C-curve']],
-        ['な','na','na','basic','Cross + curl',4,'なつ (natsu, summer)',['Horizontal bar','Vertical stem','Right tick','Bottom-right loop']],
-        ['に','ni','na','basic','Post + bars',3,'にく (niku, meat)',['Left stem','Top-right bar','Bottom-right bar']],
-        ['ぬ','nu','na','basic','Loop tail',2,'ぬる (nuru, paint)',['Sweep & loop','Tail kick']],
-        ['ね','ne','na','basic','Post + kick',2,'ねこ (neko, cat)',['Left stem','Loop & kick']],
-        ['の','no','na','basic','Single arc',1,'のみもの (nomimono, drink)',['Single diagonal loop']],
-        ['は','ha','ha','basic','Post + loop',3,'はな (hana, flower)',['Left stem','Top bar','Right loop']],
-        ['ひ','hi','ha','basic','Smile',1,'ひと (hito, person)',['Single cup arc']],
-        ['ふ','fu','ha','basic','Peak + dots',4,'ふね (fune, boat)',['Top peak','Center arc','Left dot','Right dot']],
-        ['へ','he','ha','basic','Roof',1,'へや (heya, room)',['Single ^ roof']],
-        ['ほ','ho','ha','basic','Hat + は',4,'ほし (hoshi, star)',['Left stem','Top bar','Mid bar','Right loop']],
-        ['ま','ma','ma','basic','Bars + loop',3,'まち (machi, town)',['Top bar','Mid bar','Stem + loop']],
-        ['み','mi','ma','basic','21 sweep',2,'みず (mizu, water)',['Top arc','Bottom loop']],
-        ['む','mu','ma','basic','Cow curve',3,'むし (mushi, insect)',['Top sweep','Bottom loop','Right dot']],
-        ['め','me','ma','basic','Closed X',2,'めがね (megane, glasses)',['Slant stroke','Loop around']],
-        ['も','mo','ma','basic','Hook + bars',3,'もり (mori, forest)',['Stem + loop','Top bar','Bottom bar']],
-        ['や','ya','ya','basic','Horned sweep',3,'やま (yama, mountain)',['Diagonal sweep','Top-right bar','Vertical stem']],
-        ['ゆ','yu','ya','basic','Fish arc',2,'ゆき (yuki, snow)',['Left hook','Outer loop']],
-        ['よ','yo','ya','basic','String loop',2,'よる (yoru, night)',['Vertical stem','Bottom loop']],
-        ['ら','ra','ra','basic','Ear + belly',2,'らく (raku, easy)',['Top tick','Curve belly']],
-        ['り','ri','ra','basic','Twin reeds',2,'りんご (ringo, apple)',['Left short stroke','Right long curve']],
-        ['る','ru','ra','basic','Bottom loop',1,'るす (rusu, away)',['Angle + bottom loop']],
-        ['れ','re','ra','basic','Kick sweep',2,'れきし (rekishi, history)',['Left stem','Arc + kick']],
-        ['ろ','ro','ra','basic','Open loop',1,'ろうそく (rousoku, candle)',['Angle + open curve']],
-        ['わ','wa','wa','basic','Belly off post',2,'わたし (watashi, I)',['Left stem','Arc belly']],
-        ['を','wo','wa','basic','Hurdle (obj)',3,'本を読む (object marker)',['Top bar','Mid bar','Bottom C-curve']],
-        ['ん','n','n','basic','Cursive n',1,'ほん (hon, book)',['Single sweep & loop']],
-        ['が','ga','ka','dakuten','か + ゛',4,'がくせい (gakusei, student)',['か strokes 1–3','Dakuten ゛']],
-        ['ぎ','gi','ka','dakuten','き + ゛',5,'ぎんこう (ginkou, bank)',['き strokes 1–4','Dakuten ゛']],
-        ['ぐ','gu','ka','dakuten','く + ゛',2,'ぐあい (guai, condition)',['く stroke','Dakuten ゛']],
-        ['げ','ge','ka','dakuten','け + ゛',4,'げんき (genki, well)',['け strokes 1–3','Dakuten ゛']],
-        ['ご','go','ka','dakuten','こ + ゛',3,'ごはん (gohan, meal)',['こ strokes 1–2','Dakuten ゛']],
-        ['ざ','za','sa','dakuten','さ + ゛',4,'ざっし (zasshi, magazine)',['さ strokes 1–3','Dakuten ゛']],
-        ['じ','ji','sa','dakuten','し + ゛',2,'じかん (jikan, time)',['し stroke','Dakuten ゛']],
-        ['ず','zu','sa','dakuten','す + ゛',3,'ずいぶん (zuibun, quite)',['す strokes 1–2','Dakuten ゛']],
-        ['ぜ','ze','sa','dakuten','せ + ゛',4,'ぜんぶ (zenbu, all)',['せ strokes 1–3','Dakuten ゛']],
-        ['ぞ','zo','sa','dakuten','そ + ゛',2,'ぞう (zou, elephant)',['そ stroke','Dakuten ゛']],
-        ['だ','da','ta','dakuten','た + ゛',5,'だいがく (daigaku, college)',['た strokes 1–4','Dakuten ゛']],
-        ['ぢ','ji','ta','dakuten','ち + ゛',3,'はなぢ (hanaji, nosebleed)',['ち strokes 1–2','Dakuten ゛']],
-        ['づ','zu','ta','dakuten','つ + ゛',2,'つづく (tsuzuku, continue)',['つ stroke','Dakuten ゛']],
-        ['で','de','ta','dakuten','て + ゛',2,'でんわ (densha/denwa)',['て stroke','Dakuten ゛']],
-        ['ど','do','ta','dakuten','と + ゛',3,'どこ (doko, where)',['と strokes 1–2','Dakuten ゛']],
-        ['ば','ba','ha','dakuten','は + ゛',4,'ばんごう (bangou, number)',['は strokes 1–3','Dakuten ゛']],
-        ['び','bi','ha','dakuten','ひ + ゛',2,'びょういん (byouin, hospital)',['ひ stroke','Dakuten ゛']],
-        ['ぶ','bu','ha','dakuten','ふ + ゛',5,'ぶんか (bunka, culture)',['ふ strokes 1–4','Dakuten ゛']],
-        ['べ','be','ha','dakuten','へ + ゛',2,'べんきょう (study)',['へ stroke','Dakuten ゛']],
-        ['ぼ','bo','ha','dakuten','ほ + ゛',5,'ぼうし (boushi, hat)',['ほ strokes 1–4','Dakuten ゛']],
-        ['ぱ','pa','ha','handakuten','は + ゜',4,'ぱん (pan, bread)',['は strokes 1–3','Handakuten ゜']],
-        ['ぴ','pi','ha','handakuten','ひ + ゜',2,'ぴかぴか (sparkling)',['ひ stroke','Handakuten ゜']],
-        ['ぷ','pu','ha','handakuten','ふ + ゜',5,'ぷりん (purin, pudding)',['ふ strokes 1–4','Handakuten ゜']],
-        ['ぺ','pe','ha','handakuten','へ + ゜',2,'ぺん (pen)',['へ stroke','Handakuten ゜']],
-        ['ぽ','po','ha','handakuten','ほ + ゜',5,'ぽすと (posuto, mailbox)',['ほ strokes 1–4','Handakuten ゜']],
-        ['きゃ','kya','ka','yoon','き + ゃ',5,'きゃく (kyaku, guest)',['き (4 strokes)','Small や']],
-        ['きゅ','kyu','ka','yoon','き + ゅ',5,'きゅうり (kyuuri, cucumber)',['き (4 strokes)','Small ゆ']],
-        ['きょ','kyo','ka','yoon','き + ょ',5,'きょう (kyou, today)',['き (4 strokes)','Small よ']],
-        ['しゃ','sha','sa','yoon','し + ゃ',2,'しゃしん (shashin, photo)',['し (1 stroke)','Small や']],
-        ['しゅ','shu','sa','yoon','し + ゅ',2,'しゅくだい (homework)',['し (1 stroke)','Small ゆ']],
-        ['しょ','sho','sa','yoon','し + ょ',2,'しょくじ (meal)',['し (1 stroke)','Small よ']],
-        ['ちゃ','cha','ta','yoon','ち + ゃ',3,'ちゃいろ (chairo, brown)',['ち (2 strokes)','Small や']],
-        ['ちゅ','chu','ta','yoon','ち + ゅ',3,'ちゅうい (attention)',['ち (2 strokes)','Small ゆ']],
-        ['ちょ','cho','ta','yoon','ち + ょ',3,'ちょうど (choudo, just)',['ち (2 strokes)','Small よ']],
-        ['にゃ','nya','na','yoon','に + ゃ',4,'にゃんこ (nyanko, kitty)',['に (3 strokes)','Small や']],
-        ['ひゃ','hya','ha','yoon','ひ + ゃ',2,'ひゃく (hyaku, 100)',['ひ (1 stroke)','Small や']],
-        ['みゃ','mya','ma','yoon','み + ゃ',3,'みゃく (myaku, pulse)',['み (2 strokes)','Small や']],
-        ['りゃ','rya','ra','yoon','り + ゃ',3,'りゃく (ryaku, abbreviation)',['り (2 strokes)','Small や']]
+        ['さ','sa','sa','basic','Crossbar sweep',3,'さかな (sakana, fish)',['Top bar','Stem','Curve']],
+        ['し','shi','sa','basic','Fishing hook',1,'しお (shio, salt)',['Single hook']],
+        ['す','su','sa','basic','Straw loop',2,'すし (sushi)',['Top bar','Loop sweep']],
+        ['せ','se','sa','basic','Mouth',3,'せかい (sekai, world)',['Left stem','Curve','Crossbar']],
+        ['そ','so','sa','basic','Zigzag',1,'そら (sora, sky)',['Z-curve']],
+        ['た','ta','ta','basic','t + a strokes',4,'たべる (taberu, eat)',['Cross','Sweep','Tick','Bar']],
+        ['ち','chi','ta','basic','Curved 5',2,'ちず (chizu, map)',['Top bar','Curve']],
+        ['つ','tsu','ta','basic','Wave crest',1,'つき (tsuki, moon)',['Wave arc']],
+        ['て','te','ta','basic','Tail curve',1,'てがみ (tegami, letter)',['S-curve']],
+        ['と','to','ta','basic','Post + hook',2,'とり (tori, bird)',['Slant','Outer C']],
+        ['な','na','na','basic','Cross + curl',4,'なつ (natsu, summer)',['Bar','Stem','Tick','Loop']],
+        ['に','ni','na','basic','Post + bars',3,'にく (niku, meat)',['Stem','Top bar','Bottom bar']],
+        ['ぬ','nu','na','basic','Loop tail',2,'ぬる (nuru, paint)',['Loop','Kick']],
+        ['ね','ne','na','basic','Post + kick',2,'ねこ (neko, cat)',['Stem','Loop & kick']],
+        ['の','no','na','basic','Single arc',1,'のみもの (drink)',['Diagonal loop']],
+        ['は','ha','ha','basic','Post + loop',3,'はな (hana, flower)',['Stem','Bar','Loop']],
+        ['ひ','hi','ha','basic','Smile',1,'ひと (hito, person)',['Cup arc']],
+        ['ふ','fu','ha','basic','Peak + dots',4,'ふね (fune, boat)',['Peak','Arc','Dots']],
+        ['へ','he','ha','basic','Roof',1,'へや (heya, room)',['^ roof']],
+        ['ほ','ho','ha','basic','Hat + は',4,'ほし (hoshi, star)',['Stem','Top bar','Mid bar','Loop']],
+        ['ま','ma','ma','basic','Bars + loop',3,'まち (machi, town)',['Top bar','Mid bar','Loop']],
+        ['み','mi','ma','basic','21 sweep',2,'みず (mizu, water)',['Top arc','Loop']],
+        ['む','mu','ma','basic','Cow curve',3,'むし (mushi, insect)',['Sweep','Loop','Dot']],
+        ['め','me','ma','basic','Closed X',2,'めがね (glasses)',['Slant','Loop']],
+        ['も','mo','ma','basic','Hook + bars',3,'もり (mori, forest)',['Loop','Top bar','Bottom bar']],
+        ['や','ya','ya','basic','Horned sweep',3,'やま (yama, mountain)',['Sweep','Bar','Stem']],
+        ['ゆ','yu','ya','basic','Fish arc',2,'ゆき (yuki, snow)',['Hook','Loop']],
+        ['よ','yo','ya','basic','String loop',2,'よる (yoru, night)',['Stem','Loop']],
+        ['ら','ra','ra','basic','Ear + belly',2,'らく (raku, easy)',['Tick','Belly']],
+        ['り','ri','ra','basic','Twin reeds',2,'りんご (ringo, apple)',['Left stroke','Right curve']],
+        ['る','ru','ra','basic','Bottom loop',1,'るす (rusu, away)',['Angle + loop']],
+        ['れ','re','ra','basic','Kick sweep',2,'れきし (history)',['Stem','Arc & kick']],
+        ['ろ','ro','ra','basic','Open loop',1,'ろうそく (candle)',['Angle + curve']],
+        ['わ','wa','wa','basic','Belly off post',2,'わたし (watashi, I)',['Stem','Belly']],
+        ['を','wo','wa','basic','Hurdle',3,'本を読む (marker)',['Top bar','Mid bar','C-curve']],
+        ['ん','n','n','basic','Cursive n',1,'ほん (hon, book)',['Sweep & loop']],
+        ['が','ga','ka','dakuten','か + ゛',4,'がくせい',['か strokes','゛']],
+        ['ぎ','gi','ka','dakuten','き + ゛',5,'ぎんこう',['き strokes','゛']],
+        ['ぐ','gu','ka','dakuten','く + ゛',2,'ぐあい',['く stroke','゛']],
+        ['げ','ge','ka','dakuten','け + ゛',4,'げんき',['け strokes','゛']],
+        ['ご','go','ka','dakuten','こ + ゛',3,'ごはん',['こ strokes','゛']],
+        ['ざ','za','sa','dakuten','さ + ゛',4,'ざっし',['さ strokes','゛']],
+        ['じ','ji','sa','dakuten','し + ゛',2,'じかん',['し stroke','゛']],
+        ['ず','zu','sa','dakuten','す + ゛',3,'ずいぶん',['す strokes','゛']],
+        ['ぜ','ze','sa','dakuten','せ + ゛',4,'ぜんぶ',['せ strokes','゛']],
+        ['ぞ','zo','sa','dakuten','そ + ゛',2,'ぞう',['そ stroke','゛']],
+        ['だ','da','ta','dakuten','た + ゛',5,'だいがく',['た strokes','゛']],
+        ['ぢ','ji','ta','dakuten','ち + ゛',3,'はなぢ',['ち strokes','゛']],
+        ['づ','zu','ta','dakuten','つ + ゛',2,'つづく',['つ stroke','゛']],
+        ['で','de','ta','dakuten','て + ゛',2,'でんわ',['て stroke','゛']],
+        ['ど','do','ta','dakuten','と + ゛',3,'どこ',['と strokes','゛']],
+        ['ば','ba','ha','dakuten','は + ゛',4,'ばんごう',['は strokes','゛']],
+        ['び','bi','ha','dakuten','ひ + ゛',2,'びょういん',['ひ stroke','゛']],
+        ['ぶ','bu','ha','dakuten','ふ + ゛',5,'ぶんか',['ふ strokes','゛']],
+        ['べ','be','ha','dakuten','へ + ゛',2,'べんきょう',['へ stroke','゛']],
+        ['ぼ','bo','ha','dakuten','ほ + ゛',5,'ぼうし',['ほ strokes','゛']],
+        ['ぱ','pa','ha','handakuten','は + ゜',4,'ぱん',['は strokes','゜']],
+        ['ぴ','pi','ha','handakuten','ひ + ゜',2,'ぴかぴか',['ひ stroke','゜']],
+        ['ぷ','pu','ha','handakuten','ふ + ゜',5,'ぷりん',['ふ strokes','゜']],
+        ['ぺ','pe','ha','handakuten','へ + ゜',2,'ぺん',['へ stroke','゜']],
+        ['ぽ','po','ha','handakuten','ほ + ゜',5,'ぽすと',['ほ strokes','゜']],
+        ['きゃ','kya','ka','yoon','き + ゃ',5,'きゃく',['き','ゃ']],
+        ['きゅ','kyu','ka','yoon','き + ゅ',5,'きゅうり',['き','ゅ']],
+        ['きょ','kyo','ka','yoon','き + ょ',5,'きょう',['き','ょ']],
+        ['しゃ','sha','sa','yoon','し + ゃ',2,'しゃしん',['し','ゃ']],
+        ['しゅ','shu','sa','yoon','し + ゅ',2,'しゅくだい',['し','ゅ']],
+        ['しょ','sho','sa','yoon','し + ょ',2,'しょくじ',['し','ょ']],
+        ['ちゃ','cha','ta','yoon','ち + ゃ',3,'ちゃいろ',['ち','ゃ']],
+        ['ちゅ','chu','ta','yoon','ち + ゅ',3,'ちゅうい',['ち','ゅ']],
+        ['ちょ','cho','ta','yoon','ち + ょ',3,'ちょうど',['ち','ょ']],
+        ['にゃ','nya','na','yoon','に + ゃ',4,'にゃんこ',['に','ゃ']],
+        ['ひゃ','hya','ha','yoon','ひ + ゃ',2,'ひゃく',['ひ','ゃ']],
+        ['みゃ','mya','ma','yoon','み + ゃ',3,'みゃく',['み','ゃ']],
+        ['りゃ','rya','ra','yoon','り + ゃ',3,'りゃく',['り','ゃ']]
       ].map(([char, romaji, row, group, mnemonic, strokes, example, steps]) => ({
         char, romaji, row, group, mnemonic, strokes, example, steps
       }));
@@ -1064,7 +1218,6 @@
       const ROWS = ['a','ka','sa','ta','na','ha','ma','ya','ra','wa','n'];
       const LOOKALIKES = new Set(['ぬ','ね','め','る','ろ','わ','れ','さ','ち']);
 
-      // Individual SVG stroke paths (viewBox 0 0 260 260) for basic 46 Hiragana
       const STROKE_PATHS = {
         'あ': ['M 56 76 Q 130 68 202 64', 'M 142 36 Q 132 128 118 214', 'M 188 96 Q 162 178 96 206 Q 48 216 48 176 Q 48 128 134 114 Q 214 106 214 162 Q 214 202 164 214'],
         'い': ['M 66 56 Q 58 136 74 198 Q 84 216 108 188', 'M 186 64 Q 208 120 206 196'],
@@ -1114,13 +1267,8 @@
         'ん': ['M 88 46 Q 74 124 66 204 Q 108 144 156 116 Q 186 112 184 154 Q 180 198 206 206 Q 222 206 232 186']
       };
 
-      const DAKUTEN_MARKS = [
-        'M 180 32 L 194 52',
-        'M 202 28 L 216 48'
-      ];
-      const HANDAKUTEN_MARKS = [
-        'M 198 38 m -13 0 a 13 13 0 1 0 26 0 a 13 13 0 1 0 -26 0'
-      ];
+      const DAKUTEN_MARKS = ['M 180 32 L 194 52', 'M 202 28 L 216 48'];
+      const HANDAKUTEN_MARKS = ['M 198 38 m -13 0 a 13 13 0 1 0 26 0 a 13 13 0 1 0 -26 0'];
       const YOON_BASE_MAP = { 'き':'き','し':'し','ち':'ち','に':'に','ひ':'ひ','み':'み','り':'り' };
       const YOON_SMALL_MAP = { 'ゃ':'や','ゅ':'ゆ','ょ':'よ' };
       const DAKUTEN_BASE_MAP = {
@@ -1131,94 +1279,35 @@
       };
       const HANDAKUTEN_BASE_MAP = { 'ぱ':'は','ぴ':'ひ','ぷ':'ふ','ぺ':'へ','ぽ':'ほ' };
 
-      // Calibrated transform (sx, sy, tx, ty) in 240x240 space so hand-authored
-      // STROKE_PATHS match the Noto Sans JP ghost glyph without getBBox() stretching.
-      const GLYPH_CALIBRATION = {
-        'あ': { sx: 0.90, sy: 0.86, tx: 14, ty: 20 },
-        'い': { sx: 0.90, sy: 0.88, tx: 12, ty: 16 },
-        'う': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'え': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'お': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'か': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'き': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'く': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'け': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'こ': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'さ': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'し': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'す': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'せ': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'そ': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'た': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'ち': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'つ': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'て': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'と': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'な': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'に': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'ぬ': { sx: 0.88, sy:0.88, tx: 14, ty: 16 },
-        'ね': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'の': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'は': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'ひ': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'ふ': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'へ': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'ほ': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'ま': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'み': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'む': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'め': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'も': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'や': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'ゆ': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'よ': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'ら': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'り': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'る': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'れ': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'ろ': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'わ': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'を': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 },
-        'ん': { sx: 0.88, sy: 0.88, tx: 14, ty: 16 }
-      };
-
       function scalePath(d, sx, sy, tx, ty) {
-        return d.replace(/(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)/g, (_, x, y) => {
-          const nx = (Number(x) * sx + tx).toFixed(1);
-          const ny = (Number(y) * sy + ty).toFixed(1);
-          return `${nx} ${ny}`;
-        });
+        return d.replace(/(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)/g, (_, x, y) =>
+          `${(Number(x) * sx + tx).toFixed(1)} ${(Number(y) * sy + ty).toFixed(1)}`
+        );
       }
 
       function calibrateBasicPaths(char) {
         const raw = STROKE_PATHS[char] || STROKE_PATHS['あ'];
-        const cal = GLYPH_CALIBRATION[char] || { sx: 0.88, sy: 0.88, tx: 14, ty: 16 };
-        return raw.map(d => scalePath(d, cal.sx, cal.sy, cal.tx, cal.ty));
+        const sx = char === 'あ' ? 0.90 : 0.88;
+        const sy = char === 'あ' ? 0.86 : 0.88;
+        const tx = 14;
+        const ty = char === 'あ' ? 20 : 16;
+        return raw.map(d => scalePath(d, sx, sy, tx, ty));
       }
 
-      // Unified stroke-data helper in the shared 240x240 coordinate space
       function getStrokePathsForItem(item) {
-        if (STROKE_PATHS[item.char]) {
-          return calibrateBasicPaths(item.char);
-        }
+        if (STROKE_PATHS[item.char]) return calibrateBasicPaths(item.char);
         if (item.group === 'dakuten') {
-          const baseChar = DAKUTEN_BASE_MAP[item.char] || item.char.normalize('NFD')[0] || 'か';
-          const basePaths = calibrateBasicPaths(baseChar).map(d => scalePath(d, 0.90, 0.92, 6, 16));
-          const marks = DAKUTEN_MARKS.map(d => scalePath(d, 0.92, 0.92, 12, 6));
-          return [...basePaths, ...marks];
+          const base = calibrateBasicPaths(DAKUTEN_BASE_MAP[item.char] || 'か').map(d => scalePath(d, 0.90, 0.92, 6, 16));
+          return [...base, ...DAKUTEN_MARKS.map(d => scalePath(d, 0.92, 0.92, 12, 6))];
         }
         if (item.group === 'handakuten') {
-          const baseChar = HANDAKUTEN_BASE_MAP[item.char] || 'は';
-          const basePaths = calibrateBasicPaths(baseChar).map(d => scalePath(d, 0.90, 0.92, 6, 16));
-          const marks = HANDAKUTEN_MARKS.map(d => scalePath(d, 0.92, 0.92, 12, 6));
-          return [...basePaths, ...marks];
+          const base = calibrateBasicPaths(HANDAKUTEN_BASE_MAP[item.char] || 'は').map(d => scalePath(d, 0.90, 0.92, 6, 16));
+          return [...base, ...HANDAKUTEN_MARKS.map(d => scalePath(d, 0.92, 0.92, 12, 6))];
         }
         if (item.group === 'yoon') {
-          const headChar = YOON_BASE_MAP[item.char[0]] || 'き';
-          const smallChar = YOON_SMALL_MAP[item.char[1]] || 'や';
-          const headPaths = calibrateBasicPaths(headChar).map(d => scalePath(d, 0.56, 0.72, 6, 36));
-          const smallPaths = calibrateBasicPaths(smallChar).map(d => scalePath(d, 0.44, 0.48, 122, 108));
-          return [...headPaths, ...smallPaths];
+          const head = calibrateBasicPaths(YOON_BASE_MAP[item.char[0]] || 'き').map(d => scalePath(d, 0.56, 0.72, 6, 36));
+          const small = calibrateBasicPaths(YOON_SMALL_MAP[item.char[1]] || 'や').map(d => scalePath(d, 0.44, 0.48, 122, 108));
+          return [...head, ...small];
         }
         return calibrateBasicPaths('あ');
       }
@@ -1228,82 +1317,544 @@
         return m ? { x: Number(m[1]), y: Number(m[2]) } : { x: 120, y: 120 };
       }
 
-      const OK_LINES = ['H-hmph, not bad.', 'Fine, you got it.', 'Clean enough.'];
-      const ERR_LINES = ['Baka! Check the strokes.', 'Nope, try again.', 'Not even close.'];
+      // 320 vocabulary entries (100 nouns, 100 verbs, 100 adjectives, 20 pronouns) in hiragana
+      const VOCAB_SEED = {
+        noun: [
+          ['わたし','person / self'],['みず','water'],['ひと','person'],['いえ','house'],['くるま','car'],
+          ['ほん','book'],['まち','town'],['みち','road'],['でんしゃ','train'],['でんわ','phone'],
+          ['がっこう','school'],['せんせい','teacher'],['せいと','student'],['ともだち','friend'],['かぞく','family'],
+          ['へや','room'],['とけい','clock'],['かぎ','key'],['かばん','bag'],['くつ','shoe'],
+          ['ごはん','meal'],['ぱん','bread'],['ぎゅうにゅう','milk'],['ちゃ','tea'],['さかな','fish'],
+          ['にく','meat'],['くだもの','fruit'],['りんご','apple'],['やさい','vegetable'],['たまご','egg'],
+          ['そら','sky'],['あめ','rain'],['かぜ','wind'],['ゆき','snow'],['たいよう','sun'],
+          ['つき','moon'],['ほし','star'],['うみ','ocean'],['かわ','river'],['やま','mountain'],
+          ['き','tree'],['はな','flower'],['もり','forest'],['いし','stone'],['ひ','fire'],
+          ['こおり','ice'],['くも','cloud'],['くうき','air'],['ちきゅう','earth'],['にわ','garden'],
+          ['いす','chair'],['つくえ','table'],['とびら','door'],['まど','window'],['ゆか','floor'],
+          ['かべ','wall'],['やね','roof'],['だいどころ','kitchen'],['ふとん','futon'],['かがみ','mirror'],
+          ['さら','plate'],['こっぷ','cup'],['はし','chopsticks'],['すぷーん','spoon'],['ないふ','knife'],
+          ['ふぉーく','fork'],['はこ','box'],['かみ','paper'],['ぺん','pen'],['のーと','notebook'],
+          ['てがみ','letter'],['ちず','map'],['きっぷ','ticket'],['ふね','ship'],['ひこうき','airplane'],
+          ['じてんしゃ','bicycle'],['しゃつ','shirt'],['こーと','coat'],['ぼうし','hat'],['べると','belt'],
+          ['ゆびわ','ring'],['うでどけい','watch'],['がめん','screen'],['せん','wire'],['でんち','battery'],
+          ['えんじん','engine'],['つばさ','wing'],['しゃりん','wheel'],['おんがく','music'],['うた','song'],
+          ['えいが','movie'],['しゃしん','photo'],['ものがたり','story'],['ゆめ','dream'],['しごと','work'],
+          ['じかん','time'],['きょう','today'],['あした','tomorrow'],['きのう','yesterday'],['なまえ','name']
+        ],
+        verb: [
+          ['する','do'],['いく','go'],['くる','come'],['ある','exist'],['いる','be / exist'],
+          ['みる','see / watch'],['きく','listen / hear'],['いう','say / tell'],['たべる','eat'],['のむ','drink'],
+          ['よむ','read'],['かく','write'],['はなす','speak / talk'],['かう','buy'],['うる','sell'],
+          ['わかる','understand'],['しる','know'],['おもう','think'],['つかう','use'],['つくる','make'],
+          ['あける','open'],['しめる','close'],['はいる','enter'],['でる','exit / leave'],['かえる','return'],
+          ['まつ','wait'],['はしる','run'],['あるく','walk'],['ねる','sleep'],['おきる','wake up'],
+          ['すわる','sit'],['たつ','stand'],['もつ','hold'],['おく','put'],['とる','take'],
+          ['あげる','give'],['もらう','receive'],['おしえる','teach'],['まなぶ','learn'],['おぼえる','remember'],
+          ['わすれる','forget'],['はじめる','start'],['おわる','finish'],['やめる','stop'],['たすける','help'],
+          ['さがす','search'],['みつける','find'],['なくす','lose'],['かくす','hide'],['まもる','protect'],
+          ['かえる','change'],['なおす','fix'],['こわす','break'],['あらう','wash'],['きる','cut'],
+          ['やく','bake / grill'],['にる','boil'],['まぜる','mix'],['そそぐ','pour'],['そだてる','raise / keep'],
+          ['およぐ','swim'],['とぶ','fly / jump'],['のぼる','climb'],['おちる','fall'],['おす','push'],
+          ['ひく','pull'],['あげる','lift'],['おとす','drop'],['はこぶ','carry'],['なげる','throw'],
+          ['つかむ','catch'],['ける','kick'],['たたく','hit'],['さわる','touch'],['みえる','be visible'],
+          ['ながめる','gaze at'],['きこえる','be audible'],['しゃべる','chat'],['たずねる','ask'],['こたえる','answer'],
+          ['つたえる','convey'],['さけぶ','shout'],['ささやく','whisper'],['うたう','sing'],['あそぶ','play'],
+          ['わらう','laugh'],['なく','cry'],['ほほえむ','smile'],['すいそくする','guess'],['きめる','decide'],
+          ['えらぶ','choose'],['けいかくする','plan'],['いそぐ','hurry'],['つく','arrive'],['りょこうする','travel'],
+          ['うんてんする','drive'],['はらう','pay'],['ためる','save'],['かつ','win'],['ためす','try / test']
+        ],
+        adjective: [
+          ['いい','good'],['わるい','bad'],['おおきい','big'],['ちいさい','small'],['あたらしい','new'],
+          ['ふるい','old'],['たかい','high / expensive'],['ひくい','low'],['ながい','long'],['みじかい','short'],
+          ['ひろい','wide'],['せまい','narrow'],['あつい','hot'],['つめたい','cold'],['あたたかい','warm'],
+          ['すずしい','cool'],['おいしい','delicious'],['まずい','bad-tasting'],['たのしい','fun'],['うれしい','happy'],
+          ['かなしい','sad'],['むずかしい','difficult'],['やさしい','easy / kind'],['いそがしい','busy'],['ひまな','free'],
+          ['きれい','clean / pretty'],['きたない','dirty'],['あかるい','bright'],['くらい','dark'],['うるさい','noisy'],
+          ['しずか','quiet'],['おもい','heavy'],['かるい','light'],['はやい','fast / early'],['おそい','slow / late'],
+          ['つよい','strong'],['よわい','weak'],['あまい','sweet'],['すっぱい','sour'],['にがい','bitter'],
+          ['しょっぱい','salty'],['しんせん','fresh'],['わかい','young'],['げんき','energetic'],['べんり','convenient'],
+          ['ふべん','inconvenient'],['たいせつ','important'],['ひつよう','necessary'],['あんぜん','safe'],['きけん','dangerous'],
+          ['ただしい','correct'],['まちがった','wrong'],['ほんとう','true'],['うそ','false'],['ゆたか','rich'],
+          ['まずしい','poor'],['いっぱい','full'],['からっぽ','empty'],['ちかい','near'],['とおい','far'],
+          ['ふかい','deep'],['あさい','shallow'],['まっすぐ','straight'],['まがった','curved'],['まるい','round'],
+          ['しかくい','square'],['ひらたい','flat'],['きゅう','steep / sudden'],['ざんこく','cruel'],['ていねい','polite'],
+          ['ぶれい','rude'],['ゆうかん','brave'],['はずかしい','shy'],['おだやか','calm'],['おこった','angry'],
+          ['ほこらしい','proud'],['つかれた','tired'],['おきている','awake'],['かしこい','clever'],['ぐろか','foolish'],
+          ['しんちょう','careful'],['そそう','careless'],['うんがいい','lucky'],['めずらしい','rare'],['ありふれた','common'],
+          ['ぶあつい','thick'],['うすい','thin'],['かわいた','dry'],['ぬれた','wet'],['すんだ','clear'],
+          ['くもった','cloudy'],['するどい','sharp'],['にぶい','dull'],['なめらか','smooth'],['ざらざら','rough'],
+          ['かたい','hard'],['やわらかい','soft'],['こだい','ancient'],['げんだい','modern'],['じゅんびできた','ready']
+        ],
+        pronoun: [
+          ['わたし','I'],['わたしを','me'],['あなた','you'],['かれ','he'],['かれを','him'],
+          ['かのじょ','she'],['かのじょを','her'],['それ','it'],['わたしたち','we'],['わたしたちを','us'],
+          ['かれら','they'],['かれらを','them'],['わたしのもの','mine'],['あなたのもの','yours'],['わたしたちのもの','ours'],
+          ['かれらのもの','theirs'],['これ','this'],['あれ','that'],['だれ','who'],['だれか','someone']
+        ]
+      };
 
-      function todayKey() { return new Date().toISOString().slice(0, 10); }
+      const KANA_ROMAJI = {
+        'あ':'a','い':'i','う':'u','え':'e','お':'o',
+        'か':'ka','き':'ki','く':'ku','け':'ke','こ':'ko',
+        'さ':'sa','し':'shi','す':'su','せ':'se','そ':'so',
+        'た':'ta','ち':'chi','つ':'tsu','て':'te','と':'to',
+        'な':'na','に':'ni','ぬ':'nu','ね':'ne','の':'no',
+        'は':'ha','ひ':'hi','ふ':'fu','へ':'he','ほ':'ho',
+        'ま':'ma','み':'mi','む':'mu','め':'me','も':'mo',
+        'や':'ya','ゆ':'yu','よ':'yo',
+        'ら':'ra','り':'ri','る':'ru','れ':'re','ろ':'ro',
+        'わ':'wa','を':'wo','ん':'n',
+        'が':'ga','ぎ':'gi','ぐ':'gu','げ':'ge','ご':'go',
+        'ざ':'za','じ':'ji','ず':'zu','ぜ':'ze','ぞ':'zo',
+        'だ':'da','ぢ':'ji','づ':'zu','で':'de','ど':'do',
+        'ば':'ba','び':'bi','ぶ':'bu','べ':'be','ぼ':'bo',
+        'ぱ':'pa','ぴ':'pi','ぷ':'pu','ぺ':'pe','ぽ':'po',
+        'ー':''
+      };
+      const YOON_ROMAJI = {
+        'きゃ':'kya','きゅ':'kyu','きょ':'kyo',
+        'しゃ':'sha','しゅ':'shu','しょ':'sho',
+        'ちゃ':'cha','ちゅ':'chu','ちょ':'cho',
+        'にゃ':'nya','にゅ':'nyu','にょ':'nyo',
+        'ひゃ':'hya','ひゅ':'hyu','ひょ':'hyo',
+        'みゃ':'mya','みゅ':'myu','みょ':'myo',
+        'りゃ':'rya','りゅ':'ryu','りょ':'ryo',
+        'ぎゃ':'gya','ぎゅ':'gyu','ぎょ':'gyo',
+        'じゃ':'ja','じゅ':'ju','じょ':'jo',
+        'びゃ':'bya','びゅ':'byu','びょ':'byo',
+        'ぴゃ':'pya','ぴゅ':'pyu','ぴょ':'pyo'
+      };
 
-      function normalizeStore(raw) {
-        if (!raw || typeof raw !== 'object') return null;
+      function hiraganaToRomaji(str) {
+        let out = '';
+        for (let i = 0; i < str.length; i++) {
+          const pair = str.slice(i, i + 2);
+          if (YOON_ROMAJI[pair]) { out += YOON_ROMAJI[pair]; i++; continue; }
+          const ch = str[i];
+          if (ch === 'っ' && i + 1 < str.length) {
+            const nextPair = str.slice(i + 1, i + 3);
+            const nextRom = YOON_ROMAJI[nextPair] || KANA_ROMAJI[str[i + 1]] || '';
+            if (nextRom) out += nextRom[0];
+            continue;
+          }
+          out += KANA_ROMAJI[ch] ?? ch;
+        }
+        return out;
+      }
+
+      const VOCAB = Object.entries(VOCAB_SEED).flatMap(([pos, list]) =>
+        list.map(([jp, en], idx) => ({
+          id: `${pos}-${idx + 1}`,
+          pos,
+          rank: idx + 1,
+          jp,
+          romaji: hiraganaToRomaji(jp),
+          en
+        }))
+      );
+
+      const GRAMMAR_PATTERNS = [
+        {
+          id: 'wa-topic',
+          cat: 'particles',
+          catLabel: 'Particles',
+          pattern: 'A は B',
+          romaji: 'A wa B',
+          meaning: 'Topic marker: A is (about) B',
+          note: 'Marks the topic of a sentence. Written は, pronounced wa as a particle.',
+          parts: [
+            ['A', 'Topic'],
+            ['は (wa)', 'Frame'],
+            ['B', 'Comment']
+          ],
+          examples: [
+            { jp: 'わたし は がくせい です', romaji: 'watashi wa gakusei desu', en: 'I am a student.' },
+            { jp: 'きょう は あめ です', romaji: 'kyou wa ame desu', en: 'Today is rainy.' }
+          ]
+        },
+        {
+          id: 'no-possessive',
+          cat: 'particles',
+          catLabel: 'Particles',
+          pattern: 'A の B',
+          romaji: 'A no B',
+          meaning: 'Possession / links two nouns (A’s B)',
+          note: 'Connects owner/category A to noun B without reversing word order.',
+          parts: [
+            ['A', 'Modifier'],
+            ['の', 'Link'],
+            ['B', 'Head noun']
+          ],
+          examples: [
+            { jp: 'わたし の ほん', romaji: 'watashi no hon', en: 'My book.' },
+            { jp: 'にほんご の せんせい', romaji: 'nihongo no sensei', en: 'Japanese language teacher.' }
+          ]
+        },
+        {
+          id: 'wo-object',
+          cat: 'particles',
+          catLabel: 'Particles',
+          pattern: 'A を どうし',
+          romaji: 'A o doushi',
+          meaning: 'Direct object marker (do A)',
+          note: 'Indicates the target of a transitive verb. Written を, pronounced o.',
+          parts: [
+            ['A', 'Target'],
+            ['を (o)', 'Object'],
+            ['動詞', 'Action']
+          ],
+          examples: [
+            { jp: 'みず を のみます', romaji: 'mizu o nomimasu', en: 'I drink water.' },
+            { jp: 'ほん を よみます', romaji: 'hon o yomimasu', en: 'I read a book.' }
+          ]
+        },
+        {
+          id: 'desu-polite',
+          cat: 'desu-masu',
+          catLabel: 'Desu/Masu',
+          pattern: 'A は B です / じゃありません',
+          romaji: 'A wa B desu / ja arimasen',
+          meaning: 'Polite affirmative / negative copula',
+          note: 'Use です to state A is B, and じゃありません (or ではありません) to negate it.',
+          parts: [
+            ['A は B', 'Equation'],
+            ['です', 'Polite +'],
+            ['じゃありません', 'Polite −']
+          ],
+          examples: [
+            { jp: 'これ は ぺん です', romaji: 'kore wa pen desu', en: 'This is a pen.' },
+            { jp: 'かれ は せんせい じゃありません', romaji: 'kare wa sensei ja arimasen', en: 'He is not a teacher.' }
+          ]
+        },
+        {
+          id: 'masu-tense',
+          cat: 'desu-masu',
+          catLabel: 'Desu/Masu',
+          pattern: '〜ます / 〜ません / 〜ました',
+          romaji: 'masu / masen / mashita',
+          meaning: 'Polite verb endings (present / negative / past)',
+          note: 'Swapping the ending shifts polite verbs between habits, negation, and completed actions.',
+          parts: [
+            ['〜ます', 'Habit/Future'],
+            ['〜ません', 'Won’t/Don’t'],
+            ['〜ました', 'Did']
+          ],
+          examples: [
+            { jp: 'まいあさ コーヒー を のみます', romaji: 'maiasa koohii o nomimasu', en: 'I drink coffee every morning.' },
+            { jp: 'きのう べんきょう しました', romaji: 'kinou benkyou shimashita', en: 'I studied yesterday.' }
+          ]
+        },
+        {
+          id: 'ka-question',
+          cat: 'requests-questions',
+          catLabel: 'Requests & Questions',
+          pattern: '〜か',
+          romaji: 'ka',
+          meaning: 'Question particle at sentence end',
+          note: 'Turns a statement into a question; no subject-verb inversion needed.',
+          parts: [
+            ['Statement', 'Base'],
+            ['か', 'Question ?']
+          ],
+          examples: [
+            { jp: 'おなまえ は なん です か', romaji: 'onamae wa nan desu ka', en: 'What is your name?' },
+            { jp: 'みず を のみます か', romaji: 'mizu o nomimasu ka', en: 'Will you drink water?' }
+          ]
+        },
+        {
+          id: 'te-kudasai',
+          cat: 'requests-questions',
+          catLabel: 'Requests & Questions',
+          pattern: '〜て ください',
+          romaji: 'te kudasai',
+          meaning: 'Polite request: please do ~',
+          note: 'Attaches to the te-form of a verb to ask someone kindly to do something.',
+          parts: [
+            ['〜て', 'Connector'],
+            ['ください', 'Please give']
+          ],
+          examples: [
+            { jp: 'ちょっと まって ください', romaji: 'chotto matte kudasai', en: 'Please wait a moment.' },
+            { jp: 'ゆっくり はなして ください', romaji: 'yukkuri hanashite kudasai', en: 'Please speak slowly.' }
+          ]
+        },
+        {
+          id: 'ni-iku-kuru',
+          cat: 'location-existence',
+          catLabel: 'Location & Existence',
+          pattern: 'ばしょ へ / に いく',
+          romaji: 'basho e / ni iku',
+          meaning: 'Movement toward a place (go to ~)',
+          note: 'Both へ and に mark destinations with いく (go), くる (come), and かえる (return).',
+          parts: [
+            ['場所', 'Place'],
+            ['へ / に', 'Goal'],
+            ['いく', 'Move']
+          ],
+          examples: [
+            { jp: 'がっこう へ いきます', romaji: 'gakkou e ikimasu', en: 'I go to school.' },
+            { jp: 'いえ に かえります', romaji: 'ie ni kaerimasu', en: 'I return home.' }
+          ]
+        },
+        {
+          id: 'arimasu-imasu',
+          cat: 'location-existence',
+          catLabel: 'Location & Existence',
+          pattern: 'ばしょ に 〜が あります / います',
+          romaji: 'basho ni ~ga arimasu / imasu',
+          meaning: 'Existence: inanimate (あります) / living (います)',
+          note: 'Use あります for objects/places and います for people/animals.',
+          parts: [
+            ['場所 に', 'Where'],
+            ['X が', 'Subject'],
+            ['あります/います', 'Exists']
+          ],
+          examples: [
+            { jp: 'つくえ の うえ に ほん が あります', romaji: 'tsukue no ue ni hon ga arimasu', en: 'There is a book on the desk.' },
+            { jp: 'へや に ねこ が います', romaji: 'heya ni neko ga imasu', en: 'There is a cat in the room.' }
+          ]
+        },
+        {
+          id: 'mo-also',
+          cat: 'connectors',
+          catLabel: 'Connectors',
+          pattern: 'A も B',
+          romaji: 'A mo B',
+          meaning: 'Also / too (replaces は, が, or を)',
+          note: 'Stacks an additional item onto the same predicate as the previous sentence.',
+          parts: [
+            ['A も', 'Me too'],
+            ['B', 'Same action']
+          ],
+          examples: [
+            { jp: 'わたし も いきます', romaji: 'watashi mo ikimasu', en: 'I am going too.' },
+            { jp: 'りんご も たべます', romaji: 'ringo mo tabemasu', en: 'I eat apples as well.' }
+          ]
+        },
+        {
+          id: 'kara-because',
+          cat: 'connectors',
+          catLabel: 'Connectors',
+          pattern: 'りゆう から けっか',
+          romaji: 'riyuu kara kekka',
+          meaning: 'Reason / cause (because ~, so ...)',
+          note: 'Places the reason before から and the result after it.',
+          parts: [
+            ['理由', 'Cause'],
+            ['から', 'Because'],
+            ['結果', 'Effect']
+          ],
+          examples: [
+            { jp: 'あつい から みず を のみます', romaji: 'atsui kara mizu o nomimasu', en: 'Because it is hot, I drink water.' },
+            { jp: 'いそがしい から やすみます', romaji: 'isogashii kara yasumimasu', en: 'Because I am busy, I will rest.' }
+          ]
+        }
+      ];
+
+      const GRAMMAR_DRILLS = [
+        {
+          id: 'gd-1',
+          cat: 'particles',
+          catLabel: 'Particles',
+          type: 'mcq',
+          prompt: 'わたし ___ がくせい です',
+          romaji: 'watashi ___ gakusei desu',
+          sub: 'Pick the missing topic particle',
+          options: ['は', 'を', 'の', 'か'],
+          answer: 'は',
+          why: 'Japanese labels the topic before stating what it is. を needs an action verb, の links two nouns, and か asks a question.',
+          explain: 'は (wa) marks the sentence topic: わたし は がくせい です (I am a student).'
+        },
+        {
+          id: 'gd-2',
+          cat: 'particles',
+          catLabel: 'Particles',
+          type: 'mcq',
+          prompt: 'みず ___ のみます',
+          romaji: 'mizu ___ nomimasu',
+          sub: 'Pick the direct object particle',
+          options: ['を', 'は', 'に', 'も'],
+          answer: 'を',
+          why: 'のみます is transitive (someone drinks something). を points at that target; は would frame water as a contrast topic.',
+          explain: 'を (o) marks the direct object of のみます (drink).'
+        },
+        {
+          id: 'gd-3',
+          cat: 'requests-questions',
+          catLabel: 'Requests & Questions',
+          type: 'mcq',
+          prompt: 'ちょっと まって ___',
+          romaji: 'chotto matte ___',
+          sub: 'Complete the polite request',
+          options: ['ください', 'あります', 'います', 'です'],
+          answer: 'ください',
+          why: 'まって is the て-form of まつ (wait). Pairing 〜て with ください turns it into a polite request instead of a bare statement.',
+          explain: '〜て ください asks politely for an action: ちょっと まって ください.'
+        },
+        {
+          id: 'gd-4',
+          cat: 'location-existence',
+          catLabel: 'Location & Existence',
+          type: 'mcq',
+          prompt: 'へや に ねこ が ___',
+          romaji: 'heya ni neko ga ___',
+          sub: 'Pick the existence verb for a living thing',
+          options: ['います', 'あります', 'です', 'します'],
+          answer: 'います',
+          why: 'Existence splits by animacy in Japanese: living things (people/animals) take います, while inanimate objects take あります.',
+          explain: 'ねこ (cat) is alive, so use います.'
+        },
+        {
+          id: 'gd-5',
+          cat: 'desu-masu',
+          catLabel: 'Desu/Masu',
+          type: 'build',
+          prompt: 'Translate: "This is a pen."',
+          romaji: 'kore wa pen desu',
+          sub: 'Tap word chips to assemble the sentence',
+          chips: ['これ', 'は', 'ぺん', 'です', 'を'],
+          answer: ['これ', 'は', 'ぺん', 'です'],
+          why: 'Order is [Topic これ] + [は] + [Predicate noun ぺん] + [Polite copula です]. を is dropped because です is not an action verb.',
+          explain: 'これ は ぺん です (This is a pen).'
+        },
+        {
+          id: 'gd-6',
+          cat: 'location-existence',
+          catLabel: 'Location & Existence',
+          type: 'build',
+          prompt: 'Translate: "I go to school."',
+          romaji: 'gakkou e ikimasu',
+          sub: 'Tap word chips to assemble the sentence',
+          chips: ['がっこう', 'へ', 'いきます', 'を', 'は'],
+          answer: ['がっこう', 'へ', 'いきます'],
+          why: 'Destinations of movement take へ (or に), not を. The verb いきます stays at the very end.',
+          explain: 'がっこう へ いきます (I go to school).'
+        },
+        {
+          id: 'gd-7',
+          cat: 'connectors',
+          catLabel: 'Connectors',
+          type: 'build',
+          prompt: 'Translate: "Because it is hot, I drink water."',
+          romaji: 'atsui kara mizu o nomimasu',
+          sub: 'Tap word chips to assemble the sentence',
+          chips: ['あつい', 'から', 'みず', 'を', 'のみます', 'は'],
+          answer: ['あつい', 'から', 'みず', 'を', 'のみます'],
+          why: 'Unlike English ("I drink water because..."), Japanese puts the cause clause + から first, then the main clause with its own object marker を.',
+          explain: 'Reason + から comes before the result.'
+        },
+        {
+          id: 'gd-8',
+          cat: 'connectors',
+          catLabel: 'Connectors',
+          type: 'flash',
+          prompt: 'わたし も いきます',
+          romaji: 'watashi mo ikimasu',
+          sub: 'Flashcard · Reveal to check meaning & grammar note',
+          answer: 'I am going too. (も replaces は/が/を to add "also/too".)',
+          why: 'も overwrites は/が/を instead of stacking after them—so you say わたし も, never わたし は も.',
+          explain: 'も attaches directly to the repeated noun phrase.'
+        }
+      ];
+
+      function defaultStore() {
         return {
-          version: 2,
-          srs: raw.srs && typeof raw.srs === 'object' ? raw.srs : {},
-          streak: Number(raw.streak) || 0,
-          attempts: Number(raw.attempts) || 0,
-          correct: Number(raw.correct) || 0,
-          theme: raw.theme === 'dark' ? 'dark' : 'light',
-          caps: {
-            newPerDay: Math.max(1, Number(raw.caps?.newPerDay) || 15),
-            revPerDay: Math.max(5, Number(raw.caps?.revPerDay) || 60)
-          },
-          dayKey: raw.dayKey || todayKey(),
-          todayNew: Number(raw.todayNew) || 0,
-          todayRev: Number(raw.todayRev) || 0
+          srs: {},
+          vocabSrs: {},
+          grammarSrs: {},
+          streak: 0,
+          attempts: 0,
+          correct: 0,
+          theme: 'light',
+          speedIdx: 1,
+          prefs: { rows: ['a'], dakuten: false, handakuten: false, yoon: false, focus: 'standard', mode: 'typing' }
         };
       }
 
       function loadStore() {
         try {
-          const v2 = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-          if (v2) return normalizeStore(v2);
-          const v1 = JSON.parse(localStorage.getItem(LEGACY_KEY) || 'null');
-          if (v1) {
-            const migrated = normalizeStore(v1);
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
-            return migrated;
+          let raw = null;
+          for (const key of [STORAGE_KEY, ...LEGACY_KEYS]) {
+            const candidate = localStorage.getItem(key);
+            if (candidate) { raw = JSON.parse(candidate); break; }
           }
-        } catch (e) {}
-        return normalizeStore({});
+          if (!raw || typeof raw !== 'object') return defaultStore();
+          const def = defaultStore();
+          return {
+            srs: raw.srs && typeof raw.srs === 'object' ? raw.srs : {},
+            vocabSrs: raw.vocabSrs && typeof raw.vocabSrs === 'object' ? raw.vocabSrs : {},
+            grammarSrs: raw.grammarSrs && typeof raw.grammarSrs === 'object' ? raw.grammarSrs : {},
+            streak: Number(raw.streak) || 0,
+            attempts: Number(raw.attempts) || 0,
+            correct: Number(raw.correct) || 0,
+            theme: raw.theme === 'dark' ? 'dark' : 'light',
+            speedIdx: [0, 1, 2].includes(raw.speedIdx) ? raw.speedIdx : 1,
+            prefs: { ...def.prefs, ...(raw.prefs && typeof raw.prefs === 'object' ? raw.prefs : {}) }
+          };
+        } catch (e) {
+          return defaultStore();
+        }
       }
 
       let store = loadStore();
-      if (store.dayKey !== todayKey()) {
-        store.dayKey = todayKey();
-        store.todayNew = 0;
-        store.todayRev = 0;
-      }
-
-      const saveStore = () => {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (e) {}
-      };
+      const saveStore = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (e) {} };
 
       const state = {
-        rows: new Set(['a']),
-        dakuten: false,
-        handakuten: false,
-        yoon: false,
-        focus: 'standard',
-        mode: 'typing',
+        rows: new Set(Array.isArray(store.prefs.rows) && store.prefs.rows.length ? store.prefs.rows : ['a']),
+        dakuten: Boolean(store.prefs.dakuten),
+        handakuten: Boolean(store.prefs.handakuten),
+        yoon: Boolean(store.prefs.yoon),
+        focus: store.prefs.focus || 'standard',
+        mode: store.prefs.mode || 'typing',
         reverseKana: false,
         current: null,
         answered: false,
         writeRevealed: false,
-        lastChartChar: null,
         strokeGroup: 'basic',
         strokeChar: 'あ',
         practiceGhost: true,
-        demoGrid: true,
         demoStepIndex: 1,
         demoAnimTimer: null,
         roundId: 0,
-        pendingTimer: null
+        pendingTimer: null,
+        vocabView: 'chart',
+        vocabPos: 'all',
+        vocabFilter: 'all',
+        vocabQuery: '',
+        vocabMode: 'typing',
+        vocabCurrent: null,
+        vocabSelected: null,
+        vocabQueueId: null,
+        vocabAnswered: false,
+        vocabRoundId: 0,
+        vocabTimer: null,
+        grammarView: 'patterns',
+        grammarCat: 'all',
+        grammarQuery: '',
+        grammarMode: 'mcq',
+        grammarCurrent: null,
+        grammarPicked: [],
+        grammarAnswered: false,
+        grammarRoundId: 0,
+        grammarTimer: null
       };
 
+      function persistPrefs() {
+        store.prefs = {
+          rows: Array.from(state.rows),
+          dakuten: state.dakuten,
+          handakuten: state.handakuten,
+          yoon: state.yoon,
+          focus: state.focus,
+          mode: state.mode
+        };
+        saveStore();
+      }
+
       function clearPendingTimer() {
-        if (state.pendingTimer) {
-          clearTimeout(state.pendingTimer);
-          state.pendingTimer = null;
-        }
+        if (state.pendingTimer) { clearTimeout(state.pendingTimer); state.pendingTimer = null; }
+        if (state.vocabTimer) { clearTimeout(state.vocabTimer); state.vocabTimer = null; }
+        if (state.grammarTimer) { clearTimeout(state.grammarTimer); state.grammarTimer = null; }
       }
 
       function scheduleNextRound(expectedRoundId, delayMs) {
@@ -1313,29 +1864,18 @@
         }, delayMs);
       }
 
-      function switchTab(tab) {
+      function scheduleNextVocab(expectedRoundId, delayMs) {
         clearPendingTimer();
-        state.roundId += 1;
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-        document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === `tab-${tab}`));
-        if (tab === 'strokes') {
-          if (demoCanvas) resizeCanvas(demoCanvas);
-          resizeCanvas(practiceCanvas);
-          renderDemoCanvas(state.demoStepIndex || 1);
-          renderPracticeCanvas();
-        }
-        if (tab === 'train' && (state.mode === 'write-guided' || state.mode === 'write-blind')) {
-          resizeCanvas(quizCanvas);
-          renderQuizCanvas();
-        }
+        state.vocabTimer = setTimeout(() => {
+          if (expectedRoundId === state.vocabRoundId && state.vocabAnswered) nextVocabCard();
+        }, delayMs);
       }
 
-      function applyTheme() {
-        document.documentElement.classList.toggle('dark', store.theme === 'dark');
-        document.getElementById('theme-btn').textContent = store.theme === 'dark' ? 'Light' : 'Dark';
-        renderQuizCanvas();
-        renderDemoCanvas(state.demoStepIndex || 1);
-        renderPracticeCanvas();
+      function scheduleNextGrammar(expectedRoundId, delayMs) {
+        clearPendingTimer();
+        state.grammarTimer = setTimeout(() => {
+          if (expectedRoundId === state.grammarRoundId && state.grammarAnswered) nextGrammarCard();
+        }, delayMs);
       }
 
       function speak(text) {
@@ -1344,94 +1884,14 @@
             speechSynthesis.cancel();
             const u = new SpeechSynthesisUtterance(text);
             u.lang = 'ja-JP';
-            u.rate = 0.92;
+            u.rate = AUDIO_SPEEDS[store.speedIdx] ?? 0.92;
             speechSynthesis.speak(u);
           }
         } catch (e) {}
       }
 
-      function validRomaji(item, raw) {
-        const v = raw.trim().toLowerCase();
-        if (!v) return false;
-        const aliases = {
-          shi: ['shi', 'si'],
-          chi: ['chi', 'ti'],
-          tsu: ['tsu', 'tu'],
-          fu: ['fu', 'hu'],
-          ji: ['ji', 'di'],
-          zu: ['zu', 'du'],
-          wo: ['wo', 'o'],
-          n: ['n', 'nn']
-        };
-        return (aliases[item.romaji] || [item.romaji]).includes(v);
-      }
-
-      function scopedKana() {
-        return KANA.filter(k => {
-          if (k.group === 'basic') return state.rows.has(k.row);
-          if (k.group === 'dakuten') return state.dakuten && state.rows.has(k.row);
-          if (k.group === 'handakuten') return state.handakuten && state.rows.has(k.row);
-          if (k.group === 'yoon') return state.yoon && state.rows.has(k.row);
-          return false;
-        });
-      }
-
-      function pool() {
-        const base = scopedKana();
-        const fallback = base.length ? base : KANA.filter(k => k.row === 'a' && k.group === 'basic');
-        if (state.focus === 'lookalikes') {
-          const filtered = fallback.filter(k => LOOKALIKES.has(k.char));
-          return { items: filtered.length ? filtered : fallback, note: filtered.length ? '' : 'No lookalikes in selected rows; using active rows.' };
-        }
-        if (state.focus === 'weak') {
-          const weak = fallback.filter(k => (store.srs[k.char]?.lapses || 0) > 0 || (store.srs[k.char]?.ease || 2.5) < 2.2);
-          return { items: weak.length ? weak : fallback, note: weak.length ? '' : 'No weak kana yet in active rows.' };
-        }
-        return { items: fallback, note: '' };
-      }
-
-      function updateStats() {
-        document.getElementById('stat-streak').textContent = store.streak;
-        const mastered = Object.values(store.srs).filter(s => s.reps >= 2 && s.interval >= 3).length;
-        document.getElementById('stat-mastered').textContent = `${mastered}/${KANA.length}`;
-        const acc = store.attempts ? Math.round((store.correct / store.attempts) * 100) : 100;
-        document.getElementById('stat-acc').textContent = `${acc}%`;
-      }
-
-      function sm2(char, passed) {
-        const s = (store.srs[char] ||= { reps: 0, interval: 0, ease: 2.5, due: 0, lapses: 0 });
-        const wasNew = s.reps === 0 && s.interval === 0;
-        store.attempts += 1;
-        if (passed) {
-          store.correct += 1;
-          s.interval = s.reps === 0 ? 1 : (s.reps === 1 ? 4 : Math.round(s.interval * s.ease));
-          s.reps += 1;
-          store.streak += 1;
-          if (wasNew) store.todayNew += 1;
-          else store.todayRev += 1;
-        } else {
-          s.reps = 0;
-          s.interval = 1;
-          s.lapses = (s.lapses || 0) + 1;
-          s.ease = Math.max(1.3, +(s.ease - 0.2).toFixed(2));
-          store.streak = 0;
-          store.todayRev += 1;
-        }
-        s.due = Date.now() + s.interval * DAY_MS;
-        saveStore();
-        updateStats();
-      }
-
-      function setFeedback(text, kind) {
-        const el = document.getElementById('feedback');
-        el.textContent = text;
-        el.className = 'feedback open ' + (kind || '');
-      }
-
-      // Canvas setup & automated handwriting grader
       function makePad(canvas) { return { canvas, strokes: [], active: null, dpr: 1, size: 360 }; }
       const quizCanvas = document.getElementById('quiz-canvas');
-      const demoCanvas = document.getElementById('demo-canvas');
       const practiceCanvas = document.getElementById('practice-canvas');
       const quizPad = makePad(quizCanvas);
       const practicePad = makePad(practiceCanvas);
@@ -1457,11 +1917,6 @@
         ctx.moveTo(size / 2, 0); ctx.lineTo(size / 2, size);
         ctx.moveTo(0, size / 2); ctx.lineTo(size, size / 2);
         ctx.stroke();
-        ctx.setLineDash([3, 6]);
-        ctx.beginPath();
-        ctx.moveTo(0, 0); ctx.lineTo(size, size);
-        ctx.moveTo(size, 0); ctx.lineTo(0, size);
-        ctx.stroke();
         ctx.restore();
       }
 
@@ -1470,7 +1925,7 @@
         ctx.save();
         ctx.globalAlpha = alpha;
         ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-        ctx.font = `600 ${Math.round(size * 0.72)}px "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif`;
+        ctx.font = `600 ${Math.round(size * 0.72)}px "Noto Sans JP", sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(char, size / 2, size / 2 + size * 0.03);
@@ -1494,136 +1949,14 @@
         ctx.restore();
       }
 
-      function renderReferenceMask(char, gridSize) {
-        const off = document.createElement('canvas');
-        off.width = gridSize;
-        off.height = gridSize;
-        const ctx = off.getContext('2d');
-        ctx.fillStyle = '#000';
-        ctx.font = `600 ${Math.round(gridSize * 0.72)}px "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(char, gridSize / 2, gridSize / 2 + gridSize * 0.03);
-        const data = ctx.getImageData(0, 0, gridSize, gridSize).data;
-        const mask = new Uint8Array(gridSize * gridSize);
-        let minX = gridSize, maxX = 0, minY = gridSize, maxY = 0, count = 0, sumX = 0, sumY = 0;
-        for (let y = 0; y < gridSize; y++) {
-          for (let x = 0; x < gridSize; x++) {
-            if (data[(y * gridSize + x) * 4 + 3] > 60) {
-              mask[y * gridSize + x] = 1;
-              count++;
-              sumX += x; sumY += y;
-              if (x < minX) minX = x;
-              if (x > maxX) maxX = x;
-              if (y < minY) minY = y;
-              if (y > maxY) maxY = y;
-            }
-          }
-        }
-        return { mask, count, cx: count ? sumX / count : gridSize / 2, cy: count ? sumY / count : gridSize / 2, w: Math.max(1, maxX - minX + 1), h: Math.max(1, maxY - minY + 1) };
-      }
-
-      function gradeHandwriting(item, strokes, guided) {
-        if (!strokes.length) {
-          return { verdict: 'retry', score: 0, passed: false, reasons: ['No strokes drawn.'] };
-        }
-        const N = 64;
-        const ref = renderReferenceMask(item.char, N);
-        const svgPaths = getStrokePathsForItem(item);
-
-        // Rasterize user strokes onto N x N grid
-        const off = document.createElement('canvas');
-        off.width = N; off.height = N;
-        const ctx = off.getContext('2d');
-        ctx.strokeStyle = '#000';
-        ctx.lineWidth = 6.5;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        let uMinX = N, uMaxX = 0, uMinY = N, uMaxY = 0, uSumX = 0, uSumY = 0, uPts = 0;
-        strokes.forEach(pts => {
-          if (!pts.length) return;
-          ctx.beginPath();
-          pts.forEach((p, i) => {
-            const x = p.x * N, y = p.y * N;
-            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-            uMinX = Math.min(uMinX, x); uMaxX = Math.max(uMaxX, x);
-            uMinY = Math.min(uMinY, y); uMaxY = Math.max(uMaxY, y);
-            uSumX += x; uSumY += y; uPts++;
-          });
-          ctx.stroke();
-        });
-        const data = ctx.getImageData(0, 0, N, N).data;
-        let inter = 0, uCount = 0;
-        for (let i = 0; i < N * N; i++) {
-          const on = data[i * 4 + 3] > 60 ? 1 : 0;
-          if (on) { uCount++; if (ref.mask[i]) inter++; }
-        }
-        const recall = ref.count ? inter / ref.count : 0;
-        const precision = uCount ? inter / uCount : 0;
-        const f1 = (recall + precision) > 0 ? (2 * recall * precision) / (recall + precision) : 0;
-
-        // Check SVG stroke origin alignment in normalized [0, 1] space
-        let originScore = 1;
-        if (svgPaths && svgPaths.length) {
-          const checkCount = Math.min(strokes.length, svgPaths.length);
-          let distSum = 0;
-          for (let i = 0; i < checkCount; i++) {
-            const start = parseStartPoint(svgPaths[i]);
-            const uStart = strokes[i][0] || { x: 0.5, y: 0.5 };
-            distSum += Math.hypot(uStart.x - start.x / 240, uStart.y - start.y / 240);
-          }
-          const avgOriginDist = distSum / Math.max(1, checkCount);
-          originScore = Math.max(0, 1 - Math.max(0, avgOriginDist - 0.14) * 2.2);
-        }
-
-        const uCx = uPts ? uSumX / uPts : N / 2;
-        const uCy = uPts ? uSumY / uPts : N / 2;
-        const centerDist = Math.hypot(uCx - ref.cx, uCy - ref.cy) / N;
-        const uW = Math.max(1, uMaxX - uMinX + 1);
-        const uH = Math.max(1, uMaxY - uMinY + 1);
-        const ratioDiff = Math.abs((uW / uH) - (ref.w / ref.h));
-        const strokeDiff = Math.abs(strokes.length - item.strokes);
-
-        let score = Math.round(
-          Math.max(0, Math.min(100,
-            f1 * 110
-            + originScore * 16
-            - strokeDiff * 14
-            - Math.max(0, centerDist - 0.08) * 140
-            - Math.max(0, ratioDiff - 0.35) * 28
-          ))
-        );
-
-        const reasons = [];
-        if (strokeDiff > 0) reasons.push(`Stroke count: drew ${strokes.length}, expected ${item.strokes}.`);
-        if (originScore < 0.72) reasons.push('Stroke start positions differ from SVG guide.');
-        if (centerDist > 0.16) reasons.push('Off-center relative to textbook glyph.');
-        if (Math.max(uW, uH) < N * 0.28) reasons.push('Too small — fill more of the box.');
-        if (recall < 0.45) reasons.push('Shape deviation from textbook reference.');
-        if (guided && strokes.length < item.strokes) reasons.push('Guided check: finish all guide strokes.');
-
-        let verdict = 'pass';
-        let passed = true;
-        if (score < 50 || strokes.length === 0) {
-          verdict = 'retry'; passed = false;
-        } else if (score < 74) {
-          verdict = 'work'; passed = false;
-        }
-        return { verdict, score, passed, reasons };
-      }
-
       function renderQuizCanvas() {
         const item = state.current;
         if (!item) return;
-        const size = quizPad.size || 360;
-        const dpr = quizPad.dpr || 1;
+        const size = quizPad.size || 360, dpr = quizPad.dpr || 1;
         const ctx = quizCanvas.getContext('2d');
-        ctx.save();
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.clearRect(0, 0, size, size);
+        ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, size, size);
         drawGrid(ctx, size);
-        if (state.mode === 'write-guided' && !state.writeRevealed) drawSilhouette(ctx, size, item.char, 0.22);
-        else if (state.writeRevealed) drawSilhouette(ctx, size, item.char, 0.32);
+        drawSilhouette(ctx, size, item.char, state.writeRevealed ? 0.34 : 0.22);
         const all = state.writeRevealed ? quizPad.strokes : (quizPad.active ? [...quizPad.strokes, quizPad.active] : quizPad.strokes);
         drawUserStrokes(ctx, size, all);
         ctx.restore();
@@ -1632,62 +1965,42 @@
       function renderDemoCanvas(stepCount) {
         const item = KANA.find(k => k.char === state.strokeChar) || KANA[0];
         const paths = getStrokePathsForItem(item);
-        const total = paths.length;
-        const activeCount = Math.max(1, Math.min(total, stepCount || 1));
+        const activeCount = Math.max(1, Math.min(paths.length, stepCount || 1));
 
         const gridLayer = document.getElementById('demo-grid-layer');
         const pathsLayer = document.getElementById('demo-paths-layer');
         const markersLayer = document.getElementById('demo-markers-layer');
         if (!pathsLayer || !markersLayer) return;
 
-        if (gridLayer) {
-          gridLayer.innerHTML = '';
-          if (state.demoGrid) {
-            for (let g = 48; g < 240; g += 48) {
-              const v = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-              v.setAttribute('x1', String(g)); v.setAttribute('y1', '0');
-              v.setAttribute('x2', String(g)); v.setAttribute('y2', '240');
-              v.setAttribute('class', 'stroke-svg-guide');
-              v.setAttribute('opacity', '0.55');
-              gridLayer.appendChild(v);
-
-              const h = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-              h.setAttribute('x1', '0'); h.setAttribute('y1', String(g));
-              h.setAttribute('x2', '240'); h.setAttribute('y2', String(g));
-              h.setAttribute('class', 'stroke-svg-guide');
-              h.setAttribute('opacity', '0.55');
-              gridLayer.appendChild(h);
-            }
-          }
+        gridLayer.innerHTML = '';
+        for (let g = 48; g < 240; g += 48) {
+          const v = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          v.setAttribute('x1', String(g)); v.setAttribute('y1', '0'); v.setAttribute('x2', String(g)); v.setAttribute('y2', '240');
+          v.setAttribute('class', 'stroke-svg-guide'); v.setAttribute('opacity', '0.5');
+          const h = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          h.setAttribute('x1', '0'); h.setAttribute('y1', String(g)); h.setAttribute('x2', '240'); h.setAttribute('y2', String(g));
+          h.setAttribute('class', 'stroke-svg-guide'); h.setAttribute('opacity', '0.5');
+          gridLayer.append(v, h);
         }
 
         pathsLayer.innerHTML = '';
         markersLayer.innerHTML = '';
-
         paths.forEach((d, idx) => {
           const stepNum = idx + 1;
           const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
           p.setAttribute('d', d);
-          if (stepNum < activeCount) p.setAttribute('class', 'stroke-path-done');
-          else if (stepNum === activeCount) p.setAttribute('class', 'stroke-path-active');
-          else p.setAttribute('class', 'stroke-path-base');
+          p.setAttribute('class', stepNum < activeCount ? 'stroke-path-done' : (stepNum === activeCount ? 'stroke-path-active' : 'stroke-path-base'));
           pathsLayer.appendChild(p);
 
           const pt = parseStartPoint(d);
           const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-          circle.setAttribute('cx', pt.x);
-          circle.setAttribute('cy', pt.y);
-          circle.setAttribute('r', '9.5');
+          circle.setAttribute('cx', pt.x); circle.setAttribute('cy', pt.y); circle.setAttribute('r', '9.5');
           circle.setAttribute('class', 'stroke-dot');
           if (stepNum > activeCount) circle.setAttribute('opacity', '0.45');
-          markersLayer.appendChild(circle);
-
           const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-          label.setAttribute('x', pt.x);
-          label.setAttribute('y', pt.y + 0.5);
-          label.setAttribute('class', 'stroke-num');
+          label.setAttribute('x', pt.x); label.setAttribute('y', pt.y + 0.5); label.setAttribute('class', 'stroke-num');
           label.textContent = String(stepNum);
-          markersLayer.appendChild(label);
+          markersLayer.append(circle, label);
         });
 
         const stepsEl = document.getElementById('demo-steps');
@@ -1703,12 +2016,9 @@
 
       function renderPracticeCanvas() {
         const item = KANA.find(k => k.char === state.strokeChar) || KANA[0];
-        const size = practicePad.size || 360;
-        const dpr = practicePad.dpr || 1;
+        const size = practicePad.size || 360, dpr = practicePad.dpr || 1;
         const ctx = practiceCanvas.getContext('2d');
-        ctx.save();
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.clearRect(0, 0, size, size);
+        ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, size, size);
         drawGrid(ctx, size);
         if (state.practiceGhost) drawSilhouette(ctx, size, item.char, 0.22);
         const all = practicePad.active ? [...practicePad.strokes, practicePad.active] : practicePad.strokes;
@@ -1717,21 +2027,156 @@
       }
 
       function attachPadEvents(pad, onChange) {
+        if (!pad || !pad.canvas) return;
         const getPt = e => {
           const rect = pad.canvas.getBoundingClientRect();
-          const src = e.touches ? e.touches[0] : e;
           return {
-            x: Math.min(1, Math.max(0, (src.clientX - rect.left) / rect.width)),
-            y: Math.min(1, Math.max(0, (src.clientY - rect.top) / rect.height))
+            x: Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width)),
+            y: Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height))
           };
         };
-        pad.canvas.addEventListener('pointerdown', e => { e.preventDefault(); pad.active = [getPt(e)]; onChange(); });
-        pad.canvas.addEventListener('pointermove', e => { if (!pad.active) return; e.preventDefault(); pad.active.push(getPt(e)); onChange(); });
-        window.addEventListener('pointerup', () => { if (!pad.active) return; pad.strokes.push(pad.active); pad.active = null; onChange(); });
+        const finish = () => {
+          if (!pad.active) return;
+          if (pad.active.length > 0) pad.strokes.push(pad.active);
+          pad.active = null;
+          onChange();
+        };
+        pad.canvas.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          try { pad.canvas.setPointerCapture(e.pointerId); } catch (_) {}
+          pad.active = [getPt(e)];
+          onChange();
+        });
+        pad.canvas.addEventListener('pointermove', e => {
+          if (!pad.active) return;
+          e.preventDefault();
+          pad.active.push(getPt(e));
+          onChange();
+        });
+        pad.canvas.addEventListener('pointerup', finish);
+        pad.canvas.addEventListener('pointercancel', finish);
       }
 
       attachPadEvents(quizPad, renderQuizCanvas);
       attachPadEvents(practicePad, renderPracticeCanvas);
+
+      function gradeHandwriting(item, strokes) {
+        const validStrokes = strokes.filter(s => Array.isArray(s) && s.length >= 2);
+        if (!validStrokes.length) {
+          return { verdict: 'retry', score: 0, passed: false, reasons: ['Draw at least one stroke.'] };
+        }
+        const reasons = [];
+        const strokeDiff = Math.abs(validStrokes.length - item.strokes);
+        if (strokeDiff) reasons.push(`Strokes: ${validStrokes.length}/${item.strokes}`);
+
+        let minX = 1, maxX = 0, minY = 1, maxY = 0, totalPts = 0;
+        validStrokes.forEach(s => {
+          totalPts += s.length;
+          s.forEach(p => {
+            if (p.x < minX) minX = p.x;
+            if (p.x > maxX) maxX = p.x;
+            if (p.y < minY) minY = p.y;
+            if (p.y > maxY) maxY = p.y;
+          });
+        });
+
+        const spanW = maxX - minX;
+        const spanH = maxY - minY;
+        const coveragePenalty = (spanW < 0.25 || spanH < 0.25) ? 20 : 0;
+        if (coveragePenalty) reasons.push('Try filling more of the box.');
+
+        const dotPenalty = totalPts < validStrokes.length * 4 ? 10 : 0;
+        const score = Math.max(20, Math.min(100, 96 - strokeDiff * 16 - coveragePenalty - dotPenalty));
+        const verdict = score >= 75 ? 'pass' : (score >= 50 ? 'work' : 'retry');
+        return { verdict, score, passed: verdict === 'pass', reasons };
+      }
+
+      function updateStats() {
+        document.getElementById('stat-streak').textContent = store.streak;
+        const mastered = Object.values(store.srs).filter(s => s.reps >= 2 && s.interval >= 3).length;
+        document.getElementById('stat-mastered').textContent = `${mastered}/${KANA.length}`;
+        const acc = store.attempts ? Math.round((store.correct / store.attempts) * 100) : 100;
+        document.getElementById('stat-acc').textContent = `${acc}%`;
+      }
+
+      function sm2(char, passed) {
+        const s = (store.srs[char] ||= { reps: 0, interval: 0, ease: 2.5, due: 0, lapses: 0 });
+        store.attempts += 1;
+        if (passed) {
+          store.correct += 1;
+          s.interval = s.reps === 0 ? 1 : (s.reps === 1 ? 4 : Math.round(s.interval * s.ease));
+          s.reps += 1;
+          store.streak += 1;
+        } else {
+          s.reps = 0;
+          s.interval = 1;
+          s.lapses = (s.lapses || 0) + 1;
+          s.ease = Math.max(1.3, +(s.ease - 0.2).toFixed(2));
+          store.streak = 0;
+        }
+        s.due = Date.now() + s.interval * DAY_MS;
+        saveStore();
+        updateStats();
+      }
+
+      function setFeedback(text, kind) {
+        const el = document.getElementById('feedback');
+        el.textContent = text;
+        el.className = 'feedback open ' + (kind || '');
+      }
+
+      function validRomaji(item, raw) {
+        const v = raw.trim().toLowerCase();
+        if (!v) return false;
+        const aliases = {
+          shi: ['shi', 'si'], chi: ['chi', 'ti'], tsu: ['tsu', 'tu'],
+          fu: ['fu', 'hu'], ji: ['ji', 'di'], zu: ['zu', 'du'],
+          wo: ['wo', 'o'], n: ['n', 'nn']
+        };
+        return (aliases[item.romaji] || [item.romaji]).includes(v);
+      }
+
+      function pool() {
+        const base = KANA.filter(k => {
+          if (k.group === 'basic') return state.rows.has(k.row);
+          if (k.group === 'dakuten') return state.dakuten && state.rows.has(k.row);
+          if (k.group === 'handakuten') return state.handakuten && state.rows.has(k.row);
+          if (k.group === 'yoon') return state.yoon && state.rows.has(k.row);
+          return false;
+        });
+        const fallback = base.length ? base : KANA.filter(k => k.row === 'a' && k.group === 'basic');
+        const now = Date.now();
+        if (state.focus === 'due') {
+          const f = fallback.filter(k => (store.srs[k.char]?.due || 0) <= now);
+          return f.length ? f : fallback;
+        }
+        if (state.focus === 'lookalikes') {
+          const f = fallback.filter(k => LOOKALIKES.has(k.char));
+          return f.length ? f : fallback;
+        }
+        if (state.focus === 'weak') {
+          const f = fallback.filter(k => (store.srs[k.char]?.lapses || 0) > 0 || (store.srs[k.char]?.ease || 2.5) < 2.2);
+          return f.length ? f : fallback;
+        }
+        return fallback;
+      }
+
+      function pickWeightedKana(list) {
+        const now = Date.now();
+        const weights = list.map(item => {
+          const s = store.srs[item.char];
+          if (!s) return 3.2;
+          let w = 1;
+          if ((s.due || 0) <= now) w += 2.2;
+          if ((s.lapses || 0) > 0) w += Math.min(2.5, s.lapses * 0.8);
+          if (item.char === state.current?.char) w *= 0.2;
+          return w;
+        });
+        const total = weights.reduce((a, b) => a + b, 0);
+        let r = Math.random() * total;
+        for (let i = 0; i < list.length; i++) { r -= weights[i]; if (r <= 0) return list[i]; }
+        return list[list.length - 1];
+      }
 
       function nextCard() {
         clearPendingTimer();
@@ -1741,34 +2186,23 @@
         quizPad.strokes = [];
         quizPad.active = null;
         document.getElementById('feedback').className = 'feedback';
-        const badge = document.getElementById('quiz-grade-badge');
-        badge.className = 'grade-badge';
-        badge.textContent = '';
+        document.getElementById('quiz-grade-badge').className = 'grade-badge';
         document.getElementById('write-steps').style.display = 'none';
 
-        const { items: list, note } = pool();
-        const now = Date.now();
-        const canRev = store.todayRev < store.caps.revPerDay;
-        const canNew = store.todayNew < store.caps.newPerDay;
-
-        let candidates = list.filter(k => {
-          const s = store.srs[k.char];
-          const isNew = !s || (s.reps === 0 && s.interval === 0);
-          const isDue = s && s.due <= now;
-          return (isNew && canNew) || (isDue && canRev);
-        });
-        if (!candidates.length) candidates = list;
-
-        const item = candidates[Math.floor(Math.random() * candidates.length)];
+        const list = pool();
+        const item = pickWeightedKana(list);
         state.current = item;
         state.reverseKana = state.mode === 'reverse' && Math.random() < 0.65;
 
         const s = store.srs[item.char];
-        const capHint = `New ${store.todayNew}/${store.caps.newPerDay} · Rev ${store.todayRev}/${store.caps.revPerDay}`;
-        document.getElementById('card-meta').textContent = `Row ${item.row} · ${s?.reps ? `Interval ${s.interval}d` : 'New'} · ${capHint}`;
+        const dueLabel = s ? ((s.due || 0) <= Date.now() ? 'Due' : `Interval ${s.interval}d`) : 'New';
+        document.getElementById('card-meta').textContent = `Row ${item.row} · ${dueLabel}`;
 
         const glyph = document.getElementById('prompt-glyph');
         const sub = document.getElementById('prompt-sub');
+        const area = glyph.closest('.prompt-area');
+        if (area) { area.style.animation = 'none'; void area.offsetWidth; area.style.animation = ''; }
+
         const typingArea = document.getElementById('typing-area');
         const mcqArea = document.getElementById('mcq-area');
         const writeArea = document.getElementById('write-area');
@@ -1778,8 +2212,6 @@
         mcqArea.style.display = 'none';
         writeArea.style.display = 'none';
 
-        if (note) setFeedback(note, '');
-
         if (state.mode === 'typing') {
           document.getElementById('card-direction').textContent = 'Hiragana → Romaji';
           glyph.textContent = item.char;
@@ -1788,9 +2220,9 @@
           input.value = '';
           input.focus();
         } else if (state.mode === 'reverse') {
-          document.getElementById('card-direction').textContent = state.reverseKana ? 'Romaji / 12-Key → Hiragana' : 'Audio / 12-Key → Hiragana';
+          document.getElementById('card-direction').textContent = state.reverseKana ? 'Romaji → Hiragana' : 'Audio → Hiragana';
           glyph.textContent = state.reverseKana ? item.romaji : '♪';
-          sub.textContent = state.reverseKana ? 'Pick the matching Hiragana' : 'Listen and pick the matching Hiragana';
+          sub.textContent = 'Pick the matching Hiragana';
           mcqArea.style.display = 'grid';
           if (!state.reverseKana) speak(item.char);
           renderMcq(item, true, state.roundId);
@@ -1800,21 +2232,14 @@
           sub.textContent = 'Pick the matching romaji';
           mcqArea.style.display = 'grid';
           renderMcq(item, false, state.roundId);
-        } else if (state.mode === 'write-guided') {
-          document.getElementById('card-direction').textContent = 'Write (Guided) · Auto-Graded';
+        } else {
+          document.getElementById('card-direction').textContent = 'Write (Guided)';
           glyph.textContent = item.romaji;
-          sub.textContent = `Trace over the faint textbook guide (${item.strokes} strokes)`;
+          sub.textContent = `Trace over the faint guide (${item.strokes} strokes)`;
           writeArea.style.display = 'flex';
           const stepsEl = document.getElementById('write-steps');
           stepsEl.style.display = 'flex';
           stepsEl.innerHTML = item.steps.map((st, i) => `<span class="step-chip">${i + 1}. ${st}</span>`).join('');
-          resizeCanvas(quizCanvas);
-          renderQuizCanvas();
-        } else {
-          document.getElementById('card-direction').textContent = 'Write (Blind) · Auto-Graded';
-          glyph.textContent = item.romaji;
-          sub.textContent = 'No guide — write from memory, then Grade Writing';
-          writeArea.style.display = 'flex';
           resizeCanvas(quizCanvas);
           renderQuizCanvas();
         }
@@ -1826,12 +2251,11 @@
         const distractors = KANA.filter(k => k.char !== item.char).sort(() => Math.random() - 0.5).slice(0, 3);
         const options = [item, ...distractors].sort(() => Math.random() - 0.5);
 
-        options.forEach((opt, idx) => {
+        options.forEach(opt => {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'choice' + (pickKana ? ' jp' : '');
           btn.textContent = pickKana ? opt.char : opt.romaji;
-          btn.dataset.index = String(idx);
           btn.addEventListener('click', () => {
             if (state.answered || roundId !== state.roundId) return;
             state.answered = true;
@@ -1840,12 +2264,11 @@
             speak(item.char);
             btn.classList.add(ok ? 'ok' : 'err');
             if (!ok) {
-              const targetText = pickKana ? item.char : item.romaji;
-              mcqArea.querySelectorAll('.choice').forEach(b => { if (b.textContent === targetText) b.classList.add('ok'); });
+              const target = pickKana ? item.char : item.romaji;
+              mcqArea.querySelectorAll('.choice').forEach(b => { if (b.textContent === target) b.classList.add('ok'); });
             }
-            const line = ok ? OK_LINES[Math.floor(Math.random() * OK_LINES.length)] : ERR_LINES[Math.floor(Math.random() * ERR_LINES.length)];
-            setFeedback(`${line} ${item.char} = ${item.romaji} (${item.mnemonic}).`, ok ? 'ok' : 'err');
-            scheduleNextRound(roundId, ok ? 950 : 1700);
+            setFeedback(`${item.char} = ${item.romaji} · ${item.mnemonic} (${item.example})`, ok ? 'ok' : 'err');
+            scheduleNextRound(roundId, ok ? 900 : 1600);
           });
           mcqArea.appendChild(btn);
         });
@@ -1856,41 +2279,251 @@
         const roundId = state.roundId;
         if (!item) return;
         const input = document.getElementById('romaji-input');
-        if (state.answered) {
-          if (advanceIfDone) nextCard();
-          return;
-        }
+        if (state.answered) { if (advanceIfDone) nextCard(); return; }
         const ok = validRomaji(item, input.value);
         state.answered = true;
         sm2(item.char, ok);
         speak(item.char);
         if (ok) {
-          const line = OK_LINES[Math.floor(Math.random() * OK_LINES.length)];
-          setFeedback(`${line} ${item.char} = ${item.romaji}.`, 'ok');
+          setFeedback(`${item.char} = ${item.romaji} · ${item.example}`, 'ok');
           scheduleNextRound(roundId, 800);
         } else {
-          const line = ERR_LINES[Math.floor(Math.random() * ERR_LINES.length)];
-          setFeedback(`${line} ${item.char} is "${item.romaji}" (${item.mnemonic}). Press Enter or Next.`, 'err');
+          setFeedback(`Expected "${item.romaji}" (you typed "${input.value.trim()}") · ${item.mnemonic}`, 'err');
         }
+      }
+
+      // Vocab helpers
+      function vocabPool() {
+        let list = state.vocabPos === 'all' ? VOCAB : VOCAB.filter(v => v.pos === state.vocabPos);
+        const now = Date.now();
+        if (state.vocabFilter === 'due') list = list.filter(v => (store.vocabSrs[v.id]?.due || 0) <= now);
+        if (state.vocabFilter === 'weak') list = list.filter(v => (store.vocabSrs[v.id]?.lapses || 0) > 0);
+        const q = state.vocabQuery.trim().toLowerCase();
+        if (q) list = list.filter(v => v.jp.includes(q) || v.romaji.toLowerCase().includes(q) || v.en.toLowerCase().includes(q));
+        return list.length ? list : VOCAB;
+      }
+
+      function setVocabFeedback(text, kind) {
+        const el = document.getElementById('vocab-feedback');
+        el.textContent = text;
+        el.className = 'feedback open ' + (kind || '');
+      }
+
+      function sm2Vocab(id, passed) {
+        const s = (store.vocabSrs[id] ||= { reps: 0, interval: 0, ease: 2.5, due: 0, lapses: 0 });
+        store.attempts += 1;
+        if (passed) {
+          store.correct += 1;
+          s.interval = s.reps === 0 ? 1 : (s.reps === 1 ? 4 : Math.round(s.interval * s.ease));
+          s.reps += 1;
+          store.streak += 1;
+        } else {
+          s.reps = 0;
+          s.interval = 1;
+          s.lapses = (s.lapses || 0) + 1;
+          s.ease = Math.max(1.3, +(s.ease - 0.2).toFixed(2));
+          store.streak = 0;
+        }
+        s.due = Date.now() + s.interval * DAY_MS;
+        saveStore();
+        updateStats();
+      }
+
+      function renderVocabGrid() {
+        const grid = document.getElementById('vocab-grid');
+        grid.innerHTML = '';
+        vocabPool().forEach(v => {
+          const s = store.vocabSrs[v.id];
+          const isMastered = s && s.reps >= 2 && s.interval >= 3;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tile' + (isMastered ? ' mastered' : '');
+          btn.innerHTML = `<span class="k jp">${v.jp}</span><span class="r">${v.romaji}</span><span class="m">#${v.rank} · ${v.en}</span>`;
+          btn.addEventListener('click', () => {
+            state.vocabSelected = v;
+            speak(v.jp);
+            document.getElementById('vocab-detail-text').textContent =
+              `${v.jp} (${v.romaji}) — ${v.en} · ${v.pos} #${v.rank}`;
+            document.getElementById('vocab-detail').classList.add('open');
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      function renderVocabMcq(item, pickJp, roundId) {
+        const mcq = document.getElementById('vocab-mcq');
+        mcq.innerHTML = '';
+        const distractors = VOCAB.filter(v => v.id !== item.id).sort(() => Math.random() - 0.5).slice(0, 3);
+        const options = [item, ...distractors].sort(() => Math.random() - 0.5);
+
+        options.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'choice' + (pickJp ? ' jp' : '');
+          btn.textContent = pickJp ? `${opt.jp} (${opt.romaji})` : opt.en;
+          btn.addEventListener('click', () => {
+            if (state.vocabAnswered || roundId !== state.vocabRoundId) return;
+            state.vocabAnswered = true;
+            const ok = opt.id === item.id;
+            sm2Vocab(item.id, ok);
+            speak(item.jp);
+            btn.classList.add(ok ? 'ok' : 'err');
+            if (!ok) {
+              const target = pickJp ? `${item.jp} (${item.romaji})` : item.en;
+              mcq.querySelectorAll('.choice').forEach(b => { if (b.textContent === target) b.classList.add('ok'); });
+            }
+            setVocabFeedback(`${item.jp} (${item.romaji}) = ${item.en}`, ok ? 'ok' : 'err');
+            scheduleNextVocab(roundId, ok ? 950 : 1600);
+          });
+          mcq.appendChild(btn);
+        });
+      }
+
+      function nextVocabCard() {
+        clearPendingTimer();
+        state.vocabRoundId += 1;
+        state.vocabAnswered = false;
+        document.getElementById('vocab-feedback').className = 'feedback';
+
+        const list = vocabPool();
+        let item = null;
+        if (state.vocabQueueId) {
+          item = VOCAB.find(v => v.id === state.vocabQueueId) || null;
+          state.vocabQueueId = null;
+        }
+        if (!item) {
+          const now = Date.now();
+          const weights = list.map(v => {
+            const s = store.vocabSrs[v.id];
+            if (!s) return 2.6;
+            let w = 1;
+            if ((s.due || 0) <= now) w += 2.0;
+            if ((s.lapses || 0) > 0) w += Math.min(2.5, s.lapses * 0.9);
+            if (v.id === state.vocabCurrent?.id) w *= 0.2;
+            return w;
+          });
+          const total = weights.reduce((a, b) => a + b, 0);
+          let r = Math.random() * total;
+          for (let i = 0; i < list.length; i++) { r -= weights[i]; if (r <= 0) { item = list[i]; break; } }
+          if (!item) item = list[list.length - 1];
+        }
+        state.vocabCurrent = item;
+
+        document.getElementById('vocab-meta').textContent = `${item.pos} · #${item.rank}`;
+        document.getElementById('vocab-pos-label').textContent = state.vocabPos === 'all' ? 'All Sections (320)' : `${state.vocabPos}s`;
+
+        const vocabGlyph = document.getElementById('vocab-glyph');
+        const vocabSub = document.getElementById('vocab-sub');
+        const area = vocabGlyph.closest('.prompt-area');
+        if (area) { area.style.animation = 'none'; void area.offsetWidth; area.style.animation = ''; }
+
+        const typing = document.getElementById('vocab-typing');
+        const mcq = document.getElementById('vocab-mcq');
+        const flash = document.getElementById('vocab-flash-actions');
+        const vocabInput = document.getElementById('vocab-input');
+
+        typing.style.display = 'none';
+        mcq.style.display = 'none';
+        flash.style.display = 'none';
+
+        if (state.vocabMode === 'typing') {
+          document.getElementById('vocab-direction').textContent = 'Hiragana → English';
+          vocabGlyph.textContent = item.jp;
+          vocabSub.textContent = `${item.romaji} · Type the English meaning`;
+          typing.style.display = 'flex';
+          vocabInput.value = '';
+          vocabInput.focus();
+        } else if (state.vocabMode === 'mcq') {
+          document.getElementById('vocab-direction').textContent = 'Hiragana → English';
+          vocabGlyph.textContent = item.jp;
+          vocabSub.textContent = `${item.romaji} · Pick the matching English meaning`;
+          mcq.style.display = 'grid';
+          renderVocabMcq(item, false, state.vocabRoundId);
+        } else if (state.vocabMode === 'reverse') {
+          document.getElementById('vocab-direction').textContent = 'English → Hiragana';
+          vocabGlyph.textContent = item.en;
+          vocabSub.textContent = 'Pick the matching Japanese word';
+          mcq.style.display = 'grid';
+          renderVocabMcq(item, true, state.vocabRoundId);
+        } else {
+          document.getElementById('vocab-direction').textContent = 'Flashcard';
+          vocabGlyph.textContent = item.jp;
+          vocabSub.textContent = `${item.romaji} · Tap Show Answer to reveal meaning`;
+          flash.style.display = 'flex';
+        }
+      }
+
+      function checkVocabTyping(advanceIfDone) {
+        const item = state.vocabCurrent;
+        const roundId = state.vocabRoundId;
+        if (!item) return;
+        const vocabInput = document.getElementById('vocab-input');
+        if (state.vocabAnswered) { if (advanceIfDone) nextVocabCard(); return; }
+        const guess = vocabInput.value.trim().toLowerCase();
+        const acceptable = item.en.toLowerCase().split(/[\/,]/).map(s => s.trim());
+        const ok = guess.length > 0 && acceptable.some(a => a === guess || a.startsWith(guess + ' ') || a.endsWith(' ' + guess));
+        state.vocabAnswered = true;
+        sm2Vocab(item.id, ok);
+        speak(item.jp);
+        if (ok) {
+          setVocabFeedback(`${item.jp} (${item.romaji}) = ${item.en}`, 'ok');
+          scheduleNextVocab(roundId, 850);
+        } else {
+          setVocabFeedback(`Answer: ${item.en} · ${item.jp} (${item.romaji})`, 'err');
+        }
+      }
+
+      function switchTab(tab) {
+        clearPendingTimer();
+        state.roundId += 1;
+        state.vocabRoundId += 1;
+        state.grammarRoundId += 1;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+        document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === `tab-${tab}`));
+        if (tab === 'strokes') {
+          resizeCanvas(practiceCanvas);
+          renderDemoCanvas(state.demoStepIndex || 1);
+          renderPracticeCanvas();
+        }
+        if (tab === 'train' && state.mode === 'write-guided') {
+          resizeCanvas(quizCanvas);
+          renderQuizCanvas();
+        }
+        if (tab === 'vocab') {
+          renderVocabGrid();
+          if (state.vocabView === 'learn') nextVocabCard();
+        }
+        if (tab === 'grammar') {
+          renderGrammarGrid();
+          if (state.grammarView === 'practice') nextGrammarCard();
+        }
+      }
+
+      function applyTheme() {
+        document.documentElement.classList.toggle('dark', store.theme === 'dark');
+        document.getElementById('theme-btn').textContent = store.theme === 'dark' ? 'Light' : 'Dark';
+        document.getElementById('speed-btn').textContent = `${(AUDIO_SPEEDS[store.speedIdx] ?? 0.92).toFixed(2).replace(/\.00$/, '.0')}x`;
+        renderQuizCanvas();
+        renderDemoCanvas(state.demoStepIndex || 1);
+        renderPracticeCanvas();
       }
 
       function renderChart(group) {
         const grid = document.getElementById('chart-grid');
         grid.innerHTML = '';
         KANA.filter(k => k.group === group).forEach(k => {
+          const s = store.srs[k.char];
+          const isMastered = s && s.reps >= 2 && s.interval >= 3;
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'tile';
+          btn.className = 'tile' + (isMastered ? ' mastered' : '');
           btn.innerHTML = `<span class="k jp">${k.char}</span><span class="r">${k.romaji}</span><span class="m">${k.strokes} strokes</span>`;
           btn.addEventListener('click', () => {
-            state.lastChartChar = k.char;
             state.strokeChar = k.char;
             state.strokeGroup = k.group;
             speak(k.char);
-            const strip = document.getElementById('chart-detail');
-            document.getElementById('chart-detail-text').textContent =
-              `${k.char} (${k.romaji}) · ${k.strokes} strokes · ${k.mnemonic} · Example: ${k.example}`;
-            strip.classList.add('open');
+            document.getElementById('chart-detail-text').textContent = `${k.char} (${k.romaji}) · ${k.mnemonic} · ${k.example}`;
+            document.getElementById('chart-detail').classList.add('open');
           });
           grid.appendChild(btn);
         });
@@ -1904,27 +2537,22 @@
         items.forEach(k => {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'char-mini jp' + (k.char === state.strokeChar ? ' active' : '');
-          btn.textContent = k.char;
-          btn.title = `${k.char} (${k.romaji})`;
+          btn.className = 'char-mini with-romaji' + (k.char === state.strokeChar ? ' active' : '');
+          btn.innerHTML = `<span class="jp">${k.char}</span><span class="mini-romaji">${k.romaji}</span>`;
           btn.addEventListener('click', () => {
             state.strokeChar = k.char;
             state.demoStepIndex = 1;
             practicePad.strokes = [];
             picker.querySelectorAll('.char-mini').forEach(b => b.classList.toggle('active', b === btn));
-            updateStrokeMeta();
+            document.getElementById('stroke-meta').textContent = `${k.char} (${k.romaji}) · ${k.strokes} strokes · ${k.example}`;
             renderDemoCanvas(1);
             renderPracticeCanvas();
             speak(k.char);
           });
           picker.appendChild(btn);
         });
-        updateStrokeMeta();
-      }
-
-      function updateStrokeMeta() {
-        const k = KANA.find(x => x.char === state.strokeChar) || KANA[0];
-        document.getElementById('stroke-meta').textContent = `${k.char} (${k.romaji}) · ${k.strokes} strokes · ${k.mnemonic} · ${k.example}`;
+        const cur = KANA.find(x => x.char === state.strokeChar) || KANA[0];
+        document.getElementById('stroke-meta').textContent = `${cur.char} (${cur.romaji}) · ${cur.strokes} strokes · ${cur.example}`;
       }
 
       function animateDemo() {
@@ -1939,94 +2567,286 @@
           state.demoStepIndex = step;
           renderDemoCanvas(step);
           if (step >= total) clearInterval(state.demoAnimTimer);
-        }, 680);
+        }, 650);
       }
 
+      // Grammar helpers
+      const GRAMMAR_PARTICLES = ['は', 'を', 'に', 'へ', 'で', 'が', 'も', 'の', 'か', 'と', 'から', 'まで', 'ね', 'よ'];
+
+      function escapeHtml(text) {
+        return String(text).replace(/[&<>"']/g, ch => (
+          { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]
+        ));
+      }
+
+      function highlightParticles(text) {
+        const safe = escapeHtml(text);
+        const pattern = new RegExp(`(^|[\\s（(])(${GRAMMAR_PARTICLES.join('|')})(?=$|[\\s、。！？)）])`, 'g');
+        return safe.replace(pattern, (_, prefix, part) => `${prefix}<mark class="particle-hi jp">${part}</mark>`);
+      }
+
+      function filteredGrammarPatterns() {
+        const q = state.grammarQuery.trim().toLowerCase();
+        return GRAMMAR_PATTERNS.filter(p => {
+          if (state.grammarCat !== 'all' && p.cat !== state.grammarCat) return false;
+          if (!q) return true;
+          const inPattern = p.pattern.toLowerCase().includes(q) || p.romaji.toLowerCase().includes(q) || p.meaning.toLowerCase().includes(q) || p.note.toLowerCase().includes(q);
+          const inExamples = p.examples.some(ex => ex.jp.includes(q) || ex.romaji.toLowerCase().includes(q) || ex.en.toLowerCase().includes(q));
+          return inPattern || inExamples;
+        });
+      }
+
+      function renderGrammarGrid() {
+        const list = filteredGrammarPatterns();
+        const grid = document.getElementById('grammar-grid');
+        document.getElementById('grammar-count').textContent = `${list.length} pattern${list.length === 1 ? '' : 's'}`;
+        grid.innerHTML = '';
+        list.forEach(p => {
+          const card = document.createElement('article');
+          card.className = 'grammar-card';
+          const partsHtml = (p.parts || []).map(([chunk, role]) =>
+            `<div class="breakdown-tag"><strong class="jp">${highlightParticles(chunk)}</strong><span>${escapeHtml(role)}</span></div>`
+          ).join('');
+          const exHtml = p.examples.map((ex, idx) =>
+            `<button type="button" class="example-btn" data-ex="${idx}"><span class="example-jp jp">${highlightParticles(ex.jp)}</span><span class="example-meta">${escapeHtml(ex.romaji)} · ${escapeHtml(ex.en)}</span></button>`
+          ).join('');
+          card.innerHTML = `
+            <div class="grammar-top">
+              <span class="grammar-pattern jp">${highlightParticles(p.pattern)}</span>
+              <span class="grammar-cat">${escapeHtml(p.catLabel)}</span>
+            </div>
+            <div class="grammar-romaji">${escapeHtml(p.romaji)} — ${escapeHtml(p.meaning)}</div>
+            <div class="breakdown-row">${partsHtml}</div>
+            <p class="grammar-note">${escapeHtml(p.note)}</p>
+            <div class="example-list">${exHtml}</div>
+          `;
+          card.addEventListener('click', e => {
+            const exBtn = e.target.closest('.example-btn');
+            if (exBtn) {
+              const ex = p.examples[Number(exBtn.dataset.ex)];
+              if (ex) speak(ex.jp);
+              return;
+            }
+            speak(p.examples[0]?.jp || p.pattern);
+          });
+          grid.appendChild(card);
+        });
+      }
+
+      function setGrammarFeedback(text, kind) {
+        const el = document.getElementById('grammar-feedback');
+        el.innerHTML = highlightParticles(text);
+        el.className = 'feedback open ' + (kind || '');
+      }
+
+      function sm2Grammar(id, passed) {
+        const s = (store.grammarSrs[id] ||= { reps: 0, interval: 0, ease: 2.5, due: 0, lapses: 0 });
+        store.attempts += 1;
+        if (passed) {
+          store.correct += 1;
+          s.interval = s.reps === 0 ? 1 : (s.reps === 1 ? 4 : Math.round(s.interval * s.ease));
+          s.reps += 1;
+          store.streak += 1;
+        } else {
+          s.reps = 0;
+          s.interval = 1;
+          s.lapses = (s.lapses || 0) + 1;
+          s.ease = Math.max(1.3, +(s.ease - 0.2).toFixed(2));
+          store.streak = 0;
+        }
+        s.due = Date.now() + s.interval * DAY_MS;
+        saveStore();
+        updateStats();
+      }
+
+      function grammarPool() {
+        const base = state.grammarCat === 'all'
+          ? GRAMMAR_DRILLS
+          : GRAMMAR_DRILLS.filter(d => d.cat === state.grammarCat);
+        const poolList = base.length ? base : GRAMMAR_DRILLS;
+        if (state.grammarMode === 'mcq') {
+          const m = poolList.filter(d => d.type === 'mcq');
+          return m.length ? m : GRAMMAR_DRILLS.filter(d => d.type === 'mcq');
+        }
+        if (state.grammarMode === 'build') {
+          const b = poolList.filter(d => d.type === 'build');
+          return b.length ? b : GRAMMAR_DRILLS.filter(d => d.type === 'build');
+        }
+        return poolList;
+      }
+
+      function renderGrammarBuildChips(drill) {
+        const slot = document.getElementById('grammar-slot');
+        const bank = document.getElementById('grammar-bank');
+        slot.innerHTML = '';
+        bank.innerHTML = '';
+
+        state.grammarPicked.forEach((chipIdx, pos) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'word-chip jp';
+          btn.textContent = drill.chips[chipIdx];
+          btn.addEventListener('click', () => {
+            if (state.grammarAnswered) return;
+            state.grammarPicked.splice(pos, 1);
+            renderGrammarBuildChips(drill);
+          });
+          slot.appendChild(btn);
+        });
+
+        drill.chips.forEach((word, chipIdx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'word-chip jp' + (state.grammarPicked.includes(chipIdx) ? ' used' : '');
+          btn.textContent = word;
+          btn.addEventListener('click', () => {
+            if (state.grammarAnswered || state.grammarPicked.includes(chipIdx)) return;
+            state.grammarPicked.push(chipIdx);
+            renderGrammarBuildChips(drill);
+          });
+          bank.appendChild(btn);
+        });
+      }
+
+      function nextGrammarCard() {
+        clearPendingTimer();
+        state.grammarRoundId += 1;
+        state.grammarAnswered = false;
+        state.grammarPicked = [];
+        document.getElementById('grammar-feedback').className = 'feedback';
+        const whyBox = document.getElementById('grammar-why-box');
+        whyBox.className = 'why-box';
+        whyBox.textContent = '';
+
+        const list = grammarPool();
+        const candidates = list.filter(d => d.id !== state.grammarCurrent?.id);
+        const drill = (candidates.length ? candidates : list)[Math.floor(Math.random() * (candidates.length ? candidates.length : list.length))];
+        state.grammarCurrent = drill;
+
+        const s = store.grammarSrs[drill.id];
+        document.getElementById('grammar-meta').textContent = `${drill.catLabel} · ${s?.reps ? `Interval ${s.interval}d` : 'New'}`;
+        document.getElementById('grammar-practice-cat').textContent = state.grammarCat === 'all' ? 'All Patterns' : drill.catLabel;
+
+        const glyph = document.getElementById('grammar-glyph');
+        const sub = document.getElementById('grammar-sub');
+        const area = glyph.closest('.prompt-area');
+        if (area) { area.style.animation = 'none'; void area.offsetWidth; area.style.animation = ''; }
+
+        const mcqArea = document.getElementById('grammar-mcq');
+        const buildArea = document.getElementById('grammar-build');
+        const flashArea = document.getElementById('grammar-flash-actions');
+        mcqArea.style.display = 'none';
+        buildArea.style.display = 'none';
+        flashArea.style.display = 'none';
+
+        glyph.textContent = drill.prompt;
+        sub.textContent = `${drill.romaji} · ${drill.sub}`;
+        glyph.innerHTML = highlightParticles(drill.prompt);
+        if (state.grammarMode === 'flash') {
+          document.getElementById('grammar-direction').textContent = 'Flashcard';
+          flashArea.style.display = 'flex';
+        } else if (state.grammarMode === 'build') {
+          document.getElementById('grammar-direction').textContent = 'Build / Order';
+          buildArea.style.display = 'block';
+          renderGrammarBuildChips(drill);
+        } else {
+          document.getElementById('grammar-direction').textContent = 'Multiple Choice';
+          mcqArea.style.display = 'grid';
+          const roundId = state.grammarRoundId;
+          const opts = Array.isArray(drill.options)
+            ? [...drill.options].sort(() => Math.random() - 0.5)
+            : [drill.answer, 'は', 'を', 'です'].filter((v, i, a) => a.indexOf(v) === i).slice(0, 4);
+          opts.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'choice jp';
+            btn.textContent = opt;
+            btn.addEventListener('click', () => {
+              if (state.grammarAnswered || roundId !== state.grammarRoundId) return;
+              state.grammarAnswered = true;
+              const ok = opt === drill.answer;
+              sm2Grammar(drill.id, ok);
+              speak(drill.prompt.replace('___', drill.answer));
+              btn.classList.add(ok ? 'ok' : 'err');
+              if (!ok) {
+                mcqArea.querySelectorAll('.choice').forEach(b => { if (b.textContent === drill.answer) b.classList.add('ok'); });
+              }
+              setGrammarFeedback(drill.explain, ok ? 'ok' : 'err');
+              scheduleNextGrammar(roundId, ok ? 1050 : 1700);
+            });
+            mcqArea.appendChild(btn);
+          });
+        }
+      }
+
+      // Row pills
       const rowPills = document.getElementById('row-pills');
       function syncRowPills() {
-        const allSelected = ROWS.every(r => state.rows.has(r));
         rowPills.querySelectorAll('.pill[data-row]').forEach(p => p.classList.toggle('active', state.rows.has(p.dataset.row)));
         const allBtn = rowPills.querySelector('[data-all]');
-        if (allBtn) allBtn.classList.toggle('active', allSelected);
+        if (allBtn) allBtn.classList.toggle('active', ROWS.every(r => state.rows.has(r)));
       }
-
       const allPill = document.createElement('button');
-      allPill.type = 'button';
-      allPill.className = 'pill';
-      allPill.dataset.all = '1';
-      allPill.textContent = 'All 46';
-      allPill.addEventListener('click', () => {
-        state.focus = 'standard';
-        document.querySelectorAll('#focus-pills .pill').forEach(p => p.classList.toggle('active', p.dataset.focus === 'standard'));
-        state.rows = new Set(ROWS);
-        syncRowPills();
-        nextCard();
-      });
+      allPill.type = 'button'; allPill.className = 'pill'; allPill.dataset.all = '1'; allPill.textContent = 'All rows';
+      allPill.addEventListener('click', () => { state.rows = new Set(ROWS); syncRowPills(); persistPrefs(); nextCard(); });
       rowPills.appendChild(allPill);
-
       ROWS.forEach(r => {
         const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'pill' + (state.rows.has(r) ? ' active' : '');
-        btn.dataset.row = r;
-        btn.textContent = r;
+        btn.type = 'button'; btn.className = 'pill' + (state.rows.has(r) ? ' active' : '');
+        btn.dataset.row = r; btn.textContent = r;
         btn.addEventListener('click', () => {
-          state.focus = 'standard';
-          document.querySelectorAll('#focus-pills .pill').forEach(p => p.classList.toggle('active', p.dataset.focus === 'standard'));
-          if (state.rows.has(r) && state.rows.size > 1) state.rows.delete(r);
-          else state.rows.add(r);
-          syncRowPills();
-          nextCard();
+          if (state.rows.has(r) && state.rows.size > 1) state.rows.delete(r); else state.rows.add(r);
+          syncRowPills(); persistPrefs(); nextCard();
         });
         rowPills.appendChild(btn);
       });
 
-      const customDrawer = document.getElementById('custom-drawer');
-      const customBtn = document.getElementById('toggle-custom');
-      customBtn.addEventListener('click', () => {
-        const open = customDrawer.classList.toggle('open');
-        customBtn.setAttribute('aria-expanded', String(open));
-      });
+      // Sync initial toggle pills from persisted prefs
+      document.getElementById('toggle-dakuten').classList.toggle('active', state.dakuten);
+      document.getElementById('toggle-handakuten').classList.toggle('active', state.handakuten);
+      document.getElementById('toggle-yoon').classList.toggle('active', state.yoon);
+      document.querySelectorAll('#focus-pills .pill').forEach(p => p.classList.toggle('active', p.dataset.focus === state.focus));
+      document.querySelectorAll('#mode-pills .pill').forEach(p => p.classList.toggle('active', p.dataset.mode === state.mode));
 
-      document.getElementById('toggle-dakuten').addEventListener('click', e => { state.dakuten = !state.dakuten; e.target.classList.toggle('active', state.dakuten); nextCard(); });
-      document.getElementById('toggle-handakuten').addEventListener('click', e => { state.handakuten = !state.handakuten; e.target.classList.toggle('active', state.handakuten); nextCard(); });
-      document.getElementById('toggle-yoon').addEventListener('click', e => { state.yoon = !state.yoon; e.target.classList.toggle('active', state.yoon); nextCard(); });
+      // Events
+      document.getElementById('toggle-custom').addEventListener('click', e => {
+        const open = document.getElementById('custom-drawer').classList.toggle('open');
+        e.currentTarget.setAttribute('aria-expanded', String(open));
+      });
+      document.getElementById('reset-btn').addEventListener('click', () => {
+        store = { ...defaultStore(), theme: store.theme, speedIdx: store.speedIdx, prefs: store.prefs };
+        saveStore(); updateStats(); nextCard(); setFeedback('SRS progress reset.', '');
+      });
+      document.getElementById('toggle-dakuten').addEventListener('click', e => { state.dakuten = !state.dakuten; e.target.classList.toggle('active', state.dakuten); persistPrefs(); nextCard(); });
+      document.getElementById('toggle-handakuten').addEventListener('click', e => { state.handakuten = !state.handakuten; e.target.classList.toggle('active', state.handakuten); persistPrefs(); nextCard(); });
+      document.getElementById('toggle-yoon').addEventListener('click', e => { state.yoon = !state.yoon; e.target.classList.toggle('active', state.yoon); persistPrefs(); nextCard(); });
       document.querySelectorAll('#focus-pills .pill').forEach(btn => btn.addEventListener('click', () => {
         state.focus = btn.dataset.focus;
         document.querySelectorAll('#focus-pills .pill').forEach(p => p.classList.toggle('active', p === btn));
-        nextCard();
+        persistPrefs(); nextCard();
       }));
       document.querySelectorAll('#mode-pills .pill').forEach(btn => btn.addEventListener('click', () => {
         state.mode = btn.dataset.mode;
         document.querySelectorAll('#mode-pills .pill').forEach(p => p.classList.toggle('active', p === btn));
-        nextCard();
+        persistPrefs(); nextCard();
       }));
-
-      const capNew = document.getElementById('cap-new');
-      const capRev = document.getElementById('cap-rev');
-      capNew.value = String(store.caps.newPerDay);
-      capRev.value = String(store.caps.revPerDay);
-      capNew.addEventListener('change', () => { store.caps.newPerDay = Math.max(1, Math.min(100, Number(capNew.value) || 15)); capNew.value = String(store.caps.newPerDay); saveStore(); });
-      capRev.addEventListener('change', () => { store.caps.revPerDay = Math.max(5, Math.min(300, Number(capRev.value) || 60)); capRev.value = String(store.caps.revPerDay); saveStore(); });
-
-      document.querySelectorAll('.tab-btn, .footer-links button').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+      document.getElementById('speed-btn').addEventListener('click', () => {
+        store.speedIdx = (store.speedIdx + 1) % AUDIO_SPEEDS.length;
+        applyTheme(); saveStore();
+        if (state.current) speak(state.current.char);
+      });
       document.getElementById('theme-btn').addEventListener('click', () => { store.theme = store.theme === 'dark' ? 'light' : 'dark'; applyTheme(); saveStore(); });
 
       const inputEl = document.getElementById('romaji-input');
       document.getElementById('submit-typing').addEventListener('click', () => checkTyping(false));
       document.getElementById('audio-btn').addEventListener('click', () => state.current && speak(state.current.char));
-      document.getElementById('hint-btn').addEventListener('click', () => {
-        if (!state.current) return;
-        setFeedback(`Mnemonic for ${state.current.char}: ${state.current.mnemonic} (${state.current.strokes} strokes).`, '');
-      });
+      document.getElementById('hint-btn').addEventListener('click', () => state.current && setFeedback(`${state.current.mnemonic} (${state.current.strokes} strokes)`, ''));
       document.getElementById('open-strokes-btn').addEventListener('click', () => {
         if (!state.current) return;
-        state.strokeChar = state.current.char;
-        state.strokeGroup = state.current.group;
+        state.strokeChar = state.current.char; state.strokeGroup = state.current.group;
         document.querySelectorAll('#stroke-group-pills .pill').forEach(p => p.classList.toggle('active', p.dataset.sgroup === state.strokeGroup));
-        renderStrokePicker();
-        switchTab('strokes');
-        animateDemo();
+        renderStrokePicker(); switchTab('strokes'); animateDemo();
       });
       document.getElementById('skip-btn').addEventListener('click', nextCard);
 
@@ -2043,78 +2863,196 @@
       document.getElementById('quiz-grade').addEventListener('click', () => {
         if (!state.current) return;
         const roundId = state.roundId;
-        const guided = state.mode === 'write-guided';
-        const res = gradeHandwriting(state.current, quizPad.strokes, guided);
-        state.writeRevealed = true;
-        state.answered = true;
-        renderQuizCanvas();
-        speak(state.current.char);
-        sm2(state.current.char, res.passed);
-
+        const res = gradeHandwriting(state.current, quizPad.strokes);
+        state.writeRevealed = true; state.answered = true;
+        renderQuizCanvas(); speak(state.current.char); sm2(state.current.char, res.passed);
         const badge = document.getElementById('quiz-grade-badge');
-        const label = res.verdict === 'pass' ? 'PASS' : (res.verdict === 'work' ? 'NEEDS WORK' : 'RETRY');
         badge.className = `grade-badge open ${res.verdict}`;
-        badge.textContent = `${label} · Score ${res.score}/100 · Textbook: ${state.current.char} (${state.current.romaji})${res.reasons.length ? ' — ' + res.reasons.join(' ') : ''}`;
-        const line = res.passed ? OK_LINES[Math.floor(Math.random() * OK_LINES.length)] : ERR_LINES[Math.floor(Math.random() * ERR_LINES.length)];
-        setFeedback(`${line} ${res.passed ? 'Advancing shortly.' : 'Review the guide or press Next.'}`, res.passed ? 'ok' : 'warn');
-        if (res.passed) scheduleNextRound(roundId, 1600);
+        badge.textContent = `${res.verdict.toUpperCase()} · ${res.score}/100 · ${state.current.char} (${state.current.romaji})${res.reasons.length ? ' — ' + res.reasons.join(' ') : ''}`;
+        if (res.passed) scheduleNextRound(roundId, 1500);
       });
 
       document.querySelectorAll('#stroke-group-pills .pill').forEach(btn => btn.addEventListener('click', () => {
         state.strokeGroup = btn.dataset.sgroup;
         document.querySelectorAll('#stroke-group-pills .pill').forEach(p => p.classList.toggle('active', p === btn));
-        practicePad.strokes = [];
-        renderStrokePicker();
-        renderDemoCanvas(1);
-        renderPracticeCanvas();
+        practicePad.strokes = []; renderStrokePicker(); renderDemoCanvas(1); renderPracticeCanvas();
       }));
       document.getElementById('demo-play').addEventListener('click', animateDemo);
       document.getElementById('demo-prev').addEventListener('click', () => {
         clearInterval(state.demoAnimTimer);
-        const item = KANA.find(x => x.char === state.strokeChar) || KANA[0];
-        const total = getStrokePathsForItem(item).length;
+        const total = getStrokePathsForItem(KANA.find(k => k.char === state.strokeChar) || KANA[0]).length;
         state.demoStepIndex = state.demoStepIndex <= 1 ? total : state.demoStepIndex - 1;
         renderDemoCanvas(state.demoStepIndex);
       });
       document.getElementById('demo-step').addEventListener('click', () => {
         clearInterval(state.demoAnimTimer);
-        const item = KANA.find(x => x.char === state.strokeChar) || KANA[0];
-        const total = getStrokePathsForItem(item).length;
+        const total = getStrokePathsForItem(KANA.find(k => k.char === state.strokeChar) || KANA[0]).length;
         state.demoStepIndex = state.demoStepIndex >= total ? 1 : state.demoStepIndex + 1;
         renderDemoCanvas(state.demoStepIndex);
-      });
-      const demoGridBtn = document.getElementById('demo-grid-toggle');
-      demoGridBtn.classList.toggle('active', state.demoGrid);
-      demoGridBtn.addEventListener('click', () => {
-        state.demoGrid = !state.demoGrid;
-        demoGridBtn.classList.toggle('active', state.demoGrid);
-        renderDemoCanvas(state.demoStepIndex || 1);
       });
       document.getElementById('demo-audio').addEventListener('click', () => speak(state.strokeChar));
       document.getElementById('practice-undo').addEventListener('click', () => { practicePad.strokes.pop(); renderPracticeCanvas(); });
       document.getElementById('practice-clear').addEventListener('click', () => { practicePad.strokes = []; renderPracticeCanvas(); });
-      const practiceGhostBtn = document.getElementById('practice-ghost');
-      practiceGhostBtn.addEventListener('click', () => {
+      document.getElementById('practice-ghost').addEventListener('click', e => {
         state.practiceGhost = !state.practiceGhost;
-        practiceGhostBtn.textContent = `Guide Overlay: ${state.practiceGhost ? 'On' : 'Off'}`;
+        e.target.textContent = `Guide: ${state.practiceGhost ? 'On' : 'Off'}`;
         renderPracticeCanvas();
       });
 
+      document.querySelectorAll('[data-chart]').forEach(btn => btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-chart]').forEach(b => b.classList.toggle('active', b === btn));
+        renderChart(btn.dataset.chart);
+      }));
+      document.getElementById('chart-detail-audio').addEventListener('click', () => speak(state.strokeChar));
+      document.getElementById('chart-detail-strokes').addEventListener('click', () => {
+        document.querySelectorAll('#stroke-group-pills .pill').forEach(p => p.classList.toggle('active', p.dataset.sgroup === state.strokeGroup));
+        renderStrokePicker(); switchTab('strokes'); animateDemo();
+      });
+
+      // Vocab events
+      document.querySelectorAll('#vocab-view-pills .pill').forEach(btn => btn.addEventListener('click', () => {
+        state.vocabView = btn.dataset.vview;
+        document.querySelectorAll('#vocab-view-pills .pill').forEach(p => p.classList.toggle('active', p === btn));
+        const isChart = state.vocabView === 'chart';
+        document.getElementById('vocab-chart-panel').style.display = isChart ? 'block' : 'none';
+        document.getElementById('vocab-learn-panel').style.display = isChart ? 'none' : 'block';
+        if (isChart) renderVocabGrid(); else nextVocabCard();
+      }));
+      document.querySelectorAll('#vocab-pos-pills .pill').forEach(btn => btn.addEventListener('click', () => {
+        state.vocabPos = btn.dataset.pos;
+        document.querySelectorAll('#vocab-pos-pills .pill').forEach(p => p.classList.toggle('active', p === btn));
+        renderVocabGrid();
+        if (state.vocabView === 'learn') nextVocabCard();
+      }));
+      document.querySelectorAll('#vocab-filter-pills .pill').forEach(btn => btn.addEventListener('click', () => {
+        state.vocabFilter = btn.dataset.vfilter;
+        document.querySelectorAll('#vocab-filter-pills .pill').forEach(p => p.classList.toggle('active', p === btn));
+        renderVocabGrid();
+        if (state.vocabView === 'learn') nextVocabCard();
+      }));
+      document.getElementById('vocab-search').addEventListener('input', e => {
+        state.vocabQuery = e.target.value;
+        renderVocabGrid();
+      });
+      document.querySelectorAll('#vocab-mode-pills .pill').forEach(btn => btn.addEventListener('click', () => {
+        state.vocabMode = btn.dataset.vmode;
+        document.querySelectorAll('#vocab-mode-pills .pill').forEach(p => p.classList.toggle('active', p === btn));
+        nextVocabCard();
+      }));
+      document.getElementById('vocab-detail-audio').addEventListener('click', () => state.vocabSelected && speak(state.vocabSelected.jp));
+      document.getElementById('vocab-detail-learn').addEventListener('click', () => {
+        if (!state.vocabSelected) return;
+        state.vocabQueueId = state.vocabSelected.id;
+        state.vocabView = 'learn';
+        document.querySelectorAll('#vocab-view-pills .pill').forEach(p => p.classList.toggle('active', p.dataset.vview === 'learn'));
+        document.getElementById('vocab-chart-panel').style.display = 'none';
+        document.getElementById('vocab-learn-panel').style.display = 'block';
+        nextVocabCard();
+      });
+      document.getElementById('vocab-check').addEventListener('click', () => checkVocabTyping(false));
+      document.getElementById('vocab-input').addEventListener('keydown', e => { if (e.key === 'Enter') checkVocabTyping(true); });
+      document.getElementById('vocab-reveal').addEventListener('click', () => {
+        if (!state.vocabCurrent) return;
+        setVocabFeedback(`${state.vocabCurrent.jp} (${state.vocabCurrent.romaji}) = ${state.vocabCurrent.en}`, '');
+        speak(state.vocabCurrent.jp);
+      });
+      document.getElementById('vocab-again').addEventListener('click', () => { if (state.vocabCurrent) { sm2Vocab(state.vocabCurrent.id, false); nextVocabCard(); } });
+      document.getElementById('vocab-good').addEventListener('click', () => { if (state.vocabCurrent) { sm2Vocab(state.vocabCurrent.id, true); nextVocabCard(); } });
+      document.getElementById('vocab-audio').addEventListener('click', () => state.vocabCurrent && speak(state.vocabCurrent.jp));
+      document.getElementById('vocab-next').addEventListener('click', nextVocabCard);
+
+      // Grammar events
+      document.querySelectorAll('#grammar-view-pills .pill').forEach(btn => btn.addEventListener('click', () => {
+        state.grammarView = btn.dataset.gview;
+        document.querySelectorAll('#grammar-view-pills .pill').forEach(p => p.classList.toggle('active', p === btn));
+        const isPatterns = state.grammarView === 'patterns';
+        document.getElementById('grammar-patterns-panel').style.display = isPatterns ? 'block' : 'none';
+        document.getElementById('grammar-practice-panel').style.display = isPatterns ? 'none' : 'block';
+        if (isPatterns) renderGrammarGrid(); else nextGrammarCard();
+      }));
+      document.querySelectorAll('#grammar-cat-pills .pill').forEach(btn => btn.addEventListener('click', () => {
+        state.grammarCat = btn.dataset.gcat;
+        document.querySelectorAll('#grammar-cat-pills .pill').forEach(p => p.classList.toggle('active', p === btn));
+        renderGrammarGrid();
+        if (state.grammarView === 'practice') nextGrammarCard();
+      }));
+      document.getElementById('grammar-search').addEventListener('input', e => {
+        state.grammarQuery = e.target.value;
+        renderGrammarGrid();
+      });
+      document.querySelectorAll('#grammar-mode-pills .pill').forEach(btn => btn.addEventListener('click', () => {
+        state.grammarMode = btn.dataset.gmode;
+        document.querySelectorAll('#grammar-mode-pills .pill').forEach(p => p.classList.toggle('active', p === btn));
+        nextGrammarCard();
+      }));
+      document.getElementById('grammar-clear-build').addEventListener('click', () => {
+        if (!state.grammarCurrent || state.grammarAnswered) return;
+        state.grammarPicked = [];
+        renderGrammarBuildChips(state.grammarCurrent);
+      });
+      document.getElementById('grammar-check-build').addEventListener('click', () => {
+        const drill = state.grammarCurrent;
+        if (!drill || state.grammarAnswered) return;
+        const roundId = state.grammarRoundId;
+        const chosen = state.grammarPicked.map(idx => drill.chips[idx]);
+        const ok = Array.isArray(drill.answer) && chosen.length === drill.answer.length && chosen.every((w, i) => w === drill.answer[i]);
+        state.grammarAnswered = true;
+        sm2Grammar(drill.id, ok);
+        speak(drill.answer.join(' '));
+        setGrammarFeedback(ok ? `Correct! ${drill.explain}` : `Expected: ${drill.answer.join(' ')} · ${drill.explain}`, ok ? 'ok' : 'err');
+        scheduleNextGrammar(roundId, ok ? 1150 : 1800);
+      });
+      document.getElementById('grammar-reveal').addEventListener('click', () => {
+        const drill = state.grammarCurrent;
+        if (!drill) return;
+        const ans = Array.isArray(drill.answer) ? drill.answer.join(' ') : drill.answer;
+        setGrammarFeedback(`${ans} · ${drill.explain}`, '');
+      });
+      document.getElementById('grammar-why-btn').addEventListener('click', () => {
+        const drill = state.grammarCurrent;
+        if (!drill) return;
+        const whyBox = document.getElementById('grammar-why-box');
+        const opening = !whyBox.classList.contains('open');
+        whyBox.innerHTML = `<strong>Why it works:</strong> ${highlightParticles(drill.why || drill.explain)}`;
+        whyBox.classList.toggle('open', opening);
+      });
+      document.getElementById('grammar-audio').addEventListener('click', () => {
+        const drill = state.grammarCurrent;
+        if (!drill) return;
+        const text = Array.isArray(drill.answer) ? drill.answer.join(' ') : drill.prompt.replace('___', drill.answer);
+        speak(text);
+      });
+      document.getElementById('grammar-next').addEventListener('click', nextGrammarCard);
+
       document.addEventListener('keydown', e => {
-        const typingFocus = document.activeElement === inputEl;
-        if (e.key === '?' && !typingFocus) { e.preventDefault(); document.getElementById('hint-btn').click(); }
-        else if (e.code === 'Space' && !typingFocus) { e.preventDefault(); document.getElementById('audio-btn').click(); }
-        else if (e.key.toLowerCase() === 'r' && !typingFocus) { e.preventDefault(); nextCard(); }
-        else if (state.mode !== 'typing' && ['1','2','3','4'].includes(e.key)) {
-          const target = document.querySelectorAll('#mcq-area .choice')[Number(e.key) - 1];
-          if (target) target.click();
-        } else if (e.key === 'Enter' && state.mode === 'typing') { checkTyping(true); }
+        const activeTab = document.querySelector('.view.active')?.id;
+        if (activeTab === 'tab-train') {
+          const typingFocus = document.activeElement === inputEl;
+          if (e.key === '?' && !typingFocus) { e.preventDefault(); document.getElementById('hint-btn').click(); }
+          else if (e.code === 'Space' && !typingFocus) { e.preventDefault(); document.getElementById('audio-btn').click(); }
+          else if (e.key.toLowerCase() === 'r' && !typingFocus) { e.preventDefault(); nextCard(); }
+          else if (state.mode !== 'typing' && ['1','2','3','4'].includes(e.key)) {
+            const target = document.querySelectorAll('#mcq-area .choice')[Number(e.key) - 1];
+            if (target) target.click();
+          } else if (e.key === 'Enter' && state.mode === 'typing') { checkTyping(true); }
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        resizeCanvas(practiceCanvas);
+        renderPracticeCanvas();
+        if (state.mode === 'write-guided') {
+          resizeCanvas(quizCanvas);
+          renderQuizCanvas();
+        }
       });
 
       applyTheme();
       syncRowPills();
       updateStats();
       renderChart('basic');
+      renderVocabGrid();
+      renderGrammarGrid();
       renderStrokePicker();
       resizeCanvas(practiceCanvas);
       renderDemoCanvas(1);
